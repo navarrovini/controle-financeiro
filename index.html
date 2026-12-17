@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Finanças — Mês Vigente & Consolidado 2026</title>
+
+  <!-- Configurações Nativas de Web App para iPhone (iOS Safari Fullscreen) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Finanças">
+  <meta name="theme-color" content="#090d16">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="app-data.js"></script>
+
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #12192b;
+      --card-2: #19233a;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --indigo: #6366f1;
+      --purple: #a855f7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --sky: #38bdf8;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', sans-serif;
+    }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      overscroll-behavior-y: none;
+      min-height: 100vh;
+    }
+
+    /* Cabeçalho Superior Sem Linha — Opção 1: Desfoque Progressivo Estilo iOS */
+    .ios-header {
+      position: sticky; top: 0; z-index: 40;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 28px 16px;
+      margin-bottom: -16px;
+      background: transparent;
+      border: none;
+      pointer-events: none;
+    }
+    .hdr-blur-stack {
+      position: absolute; inset: 0;
+      pointer-events: none;
+    }
+    .hdr-blur-layer {
+      position: absolute; inset: 0;
+      pointer-events: none;
+    }
+    .hdr-bl-top {
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 26%, rgba(0,0,0,0) 56%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 26%, rgba(0,0,0,0) 56%);
+    }
+    .hdr-bl-mid {
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 46%, rgba(0,0,0,0) 80%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 46%, rgba(0,0,0,0) 80%);
+    }
+    .hdr-bl-low {
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 65%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 65%, rgba(0,0,0,0) 100%);
+    }
+    .hdr-tint-fade {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(9, 13, 22, 0.72) 0%, rgba(14, 19, 34, 0.28) 52%, rgba(9, 13, 22, 0) 100%);
+      pointer-events: none;
+    }
+    .ios-header-inner {
+      position: relative; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between;
+      pointer-events: auto;
+    }
+    .header-title { display: flex; align-items: center; }
+    .header-title h1 {
+      margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.4px;
+      display: flex; align-items: center; gap: 7px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
+    .dot.live { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.22);
+      color: var(--text); height: 35px; padding: 0 12px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; transition: transform 0.12s;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .spinning { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Main Content Area (espaço extra p/ cápsula flutuante inferior) */
+    main {
+      padding: 14px 16px calc(110px + env(safe-area-inset-bottom, 0px)) 16px;
+      max-width: 540px; margin: 0 auto;
+    }
+
+    .view { display: none; animation: fadeIn 0.18s ease-out; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Seletor de Mês estilo Carrossel iOS */
+    .month-switcher {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid rgba(129, 140, 248, 0.28);
+      border-radius: 14px; padding: 8px 10px; margin-bottom: 14px;
+    }
+    .month-nav-btn {
+      background: var(--card-2); border: none; color: var(--text);
+      width: 34px; height: 34px; border-radius: 10px; font-size: 15px; font-weight: 700;
+      cursor: pointer;
+    }
+    .month-nav-btn:active { transform: scale(0.92); }
+    .month-current { text-align: center; cursor: pointer; }
+    .month-current strong { font-size: 15.5px; font-weight: 800; display: block; }
+    .month-current span { font-size: 11px; color: #6ee7b7; font-weight: 700; }
+
+    /* Banner aviso modo offline/demo */
+    .setup-banner {
+      background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(168,85,247,0.18));
+      border: 1px solid rgba(168,85,247,0.4);
+      border-radius: 14px; padding: 11px 13px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12px; line-height: 1.35;
+    }
+    .setup-banner button {
+      background: var(--indigo); color: #fff; border: none;
+      padding: 7px 11px; border-radius: 9px; font-weight: 700; font-size: 11.5px;
+      white-space: nowrap; cursor: pointer;
+    }
+
+    /* Hero Balance Card */
+    .hero-card {
+      background: linear-gradient(145deg, #1b1f4a 0%, #12192b 65%, #1e1338 100%);
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      border-radius: 20px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    }
+    .hero-label { font-size: 11.5px; color: #c7d2fe; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; display: flex; justify-content: space-between; align-items: center; }
+    .hero-balance { font-size: 30px; font-weight: 800; margin: 4px 0 14px 0; letter-spacing: -0.8px; }
+    .hero-metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .hm-item span { font-size: 10.5px; color: var(--muted); display: block; font-weight: 600; }
+    .hm-item strong { font-size: 13.5px; font-weight: 700; margin-top: 2px; display: block; }
+
+    /* Card Consolidado 2026 em Destaque */
+    .cons26-card {
+      background: linear-gradient(145deg, rgba(19, 28, 49, 0.96), rgba(30, 19, 56, 0.92));
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      border-radius: 18px; padding: 15px; margin-bottom: 14px;
+    }
+    .cons26-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 11px 0;
+    }
+    .c26-box {
+      background: rgba(9, 13, 22, 0.55); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 11px;
+    }
+    .c26-box span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .c26-box strong { display: block; font-size: 14.5px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* Mini Grid 2 colunas */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .mini-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px 14px;
+    }
+    .mini-card .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .mini-card .val { font-size: 18px; font-weight: 800; margin: 4px 0 2px 0; }
+    .mini-card .sub { font-size: 11px; color: var(--muted); }
+
+    /* Grade 2xN Wallet Cartões na Página Inicial (2 por linha, descendo sem deslizar) */
+    .cards-carousel {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 2px 0 8px 0;
+      margin-bottom: 14px;
+    }
+    .credit-card-ui {
+      min-width: 0;
+      width: 100%;
+      border-radius: 17px;
+      padding: 13px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 15px; margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; gap: 8px;
+    }
+    .card-header h3 { margin: 0; font-size: 14px; font-weight: 700; }
+
+    /* Pills & Chips estilo Cápsula Flutuante Colorida */
+    .pill-bar {
+      display: inline-flex; max-width: 100%; gap: 5px; overflow-x: auto;
+      padding: 5px; margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(18, 25, 43, 0.9), rgba(30, 27, 75, 0.78));
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0.5px rgba(255, 255, 255, 0.14);
+      scrollbar-width: none;
+    }
+    .pill-bar::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid transparent;
+      background: transparent; color: #cbd5e1; font-size: 12px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pill.active {
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45), inset 0 1px 0.5px rgba(255, 255, 255, 0.3);
+    }
+
+    /* Lista de itens estilo iOS */
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 11px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+    }
+    .item-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .item-left { flex: 1; min-width: 0; }
+    .item-title {
+      font-size: 14px; font-weight: 700; color: #f1f5f9;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .item-meta {
+      font-size: 11.5px; color: var(--muted); margin-top: 3px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .item-right { text-align: right; flex-shrink: 0; }
+    .item-val { font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px 8px; border-radius: 8px; font-size: 10.5px; font-weight: 700;
+    }
+    .b-green { background: rgba(16,185,129,0.16); color: #34d399; }
+    .b-amber { background: rgba(245,158,11,0.16); color: #fbbf24; }
+    .b-purple { background: rgba(168,85,247,0.22); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.4); }
+    .b-blue { background: rgba(56,189,248,0.15); color: #7dd3fc; }
+
+    .status-tap {
+      margin-top: 4px; padding: 4px 10px; border-radius: 99px; border: none;
+      font-size: 11px; font-weight: 700; cursor: pointer; transition: transform 0.1s;
+    }
+    .status-tap:active { transform: scale(0.92); }
+    .st-paid { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .st-open { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+
+    /* Barra de progresso das parcelas */
+    .prog-track { width: 100%; height: 6px; background: var(--card-2); border-radius: 99px; overflow: hidden; margin-top: 7px; }
+    .prog-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--indigo), var(--emerald)); }
+
+    /* Submenu Segmented estilo Cápsula Colorida */
+    .segmented {
+      position: relative;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: linear-gradient(135deg, rgba(18, 25, 43, 0.92), rgba(30, 27, 75, 0.82));
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      padding: 5px; border-radius: 999px;
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.3), inset 0 1px 0.5px rgba(255,255,255,0.16);
+      margin-bottom: 15px;
+    }
+    .seg-btn {
+      position: relative; z-index: 2;
+      background: transparent; border: 1px solid transparent; color: #cbd5e1;
+      padding: 10px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.45), inset 0 1px 1px rgba(255,255,255,0.32);
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block; font-size: 11px; font-weight: 700; color: #cbd5e1;
+      text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%; padding: 12px 13px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; color: var(--text);
+      font-size: 16px !important; /* evita zoom automático do Safari iOS */
+      outline: none; appearance: none; -webkit-appearance: none;
+    }
+    input:focus, select:focus { border-color: var(--indigo); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Grade Direta de Botões de Parcelas (1x a 12x) */
+    .parc-btn-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px;
+    }
+    .parc-tile {
+      padding: 10px 4px; border-radius: 12px;
+      background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); text-align: center; cursor: pointer;
+      transition: transform 0.1s, background 0.14s, border-color 0.14s;
+    }
+    .parc-tile:active { transform: scale(0.94); }
+    .parc-tile.active {
+      background: linear-gradient(135deg, var(--indigo), var(--purple));
+      border-color: transparent; color: #fff;
+      box-shadow: 0 5px 14px rgba(99, 102, 241, 0.42);
+    }
+    .parc-tile strong { display: block; font-size: 15px; font-weight: 800; line-height: 1.1; }
+    .parc-tile span {
+      display: block; font-size: 10px; color: #94a3b8; margin-top: 3px;
+      font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .parc-tile.active span { color: #f8fafc; font-weight: 700; }
+
+    .btn-full {
+      width: 100%; padding: 14px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, var(--indigo), var(--purple));
+      color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    .btn-full:active { transform: scale(0.98); }
+    .btn-full:disabled { opacity: 0.5; }
+    .btn-secondary {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      background: var(--card-2); border: 1px solid var(--border);
+      color: #e2e8f0; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+
+    .preview-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(16, 185, 129, 0.11));
+      border: 1px solid rgba(129, 140, 248, 0.42);
+      border-radius: 14px; padding: 13px 14px; margin-bottom: 14px;
+      font-size: 12.5px; line-height: 1.55;
+    }
+
+    .outro-box {
+      display: none; margin-top: -4px; margin-bottom: 13px;
+      padding: 11px 12px; border-radius: 13px;
+      background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.4);
+      animation: fadeIn 0.16s ease-out;
+    }
+    .outro-box.show { display: block; }
+
+    /* Tabela responsiva mobile p/ Consolidado 2026 */
+    .mob-table-wrap {
+      overflow-x: auto; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .mob-table {
+      width: 100%; border-collapse: collapse; font-size: 11.5px; min-width: 440px;
+    }
+    .mob-table th {
+      background: var(--card-2); color: #cbd5e1; text-align: left;
+      padding: 9px 10px; font-size: 10.5px; text-transform: uppercase;
+    }
+    .mob-table td {
+      padding: 8px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-variant-numeric: tabular-nums;
+    }
+    .mob-table .r { text-align: right; }
+
+    /* Badge indicador da aba atual no cabeçalho (colorido!) */
+    .active-tab-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 4px; padding: 3px 10px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(168, 85, 247, 0.25));
+      border: 1px solid rgba(168, 85, 247, 0.48);
+      color: #e9d5ff; font-size: 11px; font-weight: 700;
+      width: fit-content;
+    }
+    .active-tab-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #34d399; box-shadow: 0 0 8px #34d399;
+    }
+
+    /* Bottom Floating Capsule Tab Bar — Painel Flutuante com as Cores Vibrantes Originais */
+    .tabbar-wrap {
+      position: fixed;
+      left: 14px; right: 14px;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 60;
+      max-width: 480px;
+      margin: 0 auto;
+      pointer-events: none;
+      transform-origin: center bottom;
+      will-change: transform, opacity;
+    }
+    .tab-lbl {
+      display: block;
+      line-height: 13px;
+      overflow: hidden;
+      white-space: nowrap;
+      will-change: opacity, max-height;
+    }
+    .tabbar {
+      pointer-events: auto;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.90) 0%, rgba(28, 22, 68, 0.90) 100%);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(129, 140, 248, 0.34);
+      box-shadow:
+        0 18px 42px rgba(5, 8, 20, 0.72),
+        0 0 24px rgba(99, 102, 241, 0.18),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.22);
+    }
+    /* Cápsula interna deslizante com o gradiente Índigo -> Roxo original */
+    .tab-pill-indicator {
+      position: absolute;
+      top: 6px; bottom: 6px; left: 6px;
+      width: calc((100% - 12px) / 5);
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow:
+        0 6px 18px rgba(99, 102, 241, 0.52),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transform: translateX(calc(var(--active-tab-idx, 0) * 100%));
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .tab-item {
+      position: relative; z-index: 2;
+      background: none; border: none;
+      color: #94a3b8;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 8px 2px 7px 2px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.1px;
+      transition: color 0.2s ease, transform 0.15s ease;
+    }
+    .tab-item:active { transform: scale(0.92); }
+    .tab-item .emo {
+      font-size: 19px; line-height: 22px;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+    }
+    .tab-item.active {
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .tab-item.active .emo {
+      transform: scale(1.14);
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: calc(16px + env(safe-area-inset-top, 0px));
+      left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #fff; border: 1px solid var(--indigo);
+      padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5); z-index: 200;
+      display: none; width: calc(100% - 32px); max-width: 420px; text-align: center;
+    }
+
+    /* ===================== TELA DE BLOQUEIO / COFRE DE SEGURANÇA (GATEKEEPER) ===================== */
+    body.app-locked {
+      overflow: hidden !important;
+      height: 100vh !important;
+    }
+    body.app-locked .ios-header,
+    body.app-locked main,
+    body.app-locked .tabbar-wrap {
+      filter: blur(22px);
+      opacity: 0;
+      pointer-events: none !important;
+      user-select: none;
+    }
+    .vault-overlay {
+      position: fixed; inset: 0; z-index: 180;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(168, 85, 247, 0.20), transparent 48%),
+        #090d16;
+      display: flex; align-items: center; justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px)) 18px;
+      overflow-y: auto;
+    }
+    .vault-overlay.hidden { display: none !important; }
+    .vault-card {
+      width: 100%; max-width: 390px;
+      background: linear-gradient(155deg, rgba(18, 25, 43, 0.94), rgba(25, 20, 54, 0.92));
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(129, 140, 248, 0.30);
+      border-radius: 24px;
+      padding: 26px 22px 22px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0.5px rgba(255, 255, 255, 0.18);
+      text-align: center;
+    }
+    .vault-icon {
+      width: 62px; height: 62px; margin: 0 auto 14px auto;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(168, 85, 247, 0.24));
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.25);
+    }
+    .vault-title { font-size: 20px; font-weight: 800; margin: 0 0 6px 0; letter-spacing: -0.4px; }
+    .vault-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 18px 0; line-height: 1.45; }
+    .vault-err {
+      display: none;
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+      font-size: 12px; font-weight: 700;
+      border-radius: 11px; padding: 9px 12px; margin-bottom: 13px;
+      line-height: 1.4;
+    }
+    .vault-link-btn {
+      margin-top: 13px; background: transparent; border: none;
+      color: #a5b4fc; font-size: 12px; font-weight: 700;
+      cursor: pointer; text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="app-locked">
+
+  <div class="toast" id="toast"></div>
+
+  <!-- COFRE DE SEGURANÇA (TELA DE BLOQUEIO OBRIGATÓRIA ANTES DE ABRIR O FRONT) -->
+  <div class="vault-overlay" id="vaultOverlay">
+    <div class="vault-card">
+      <div class="vault-icon">🔒</div>
+      <h2 class="vault-title" id="vaultTitle">Acesso Protegido</h2>
+      <p class="vault-sub" id="vaultSub">Digite sua senha / PIN pessoal para desbloquear suas informações financeiras.</p>
+
+      <div class="vault-err" id="vaultErr"></div>
+
+      <div class="field" id="vaultUrlWrap" style="text-align:left; display:none;">
+        <label>URL Privada da API (Apps Script /exec) *</label>
+        <input type="url" id="vault_url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+
+      <div class="field" style="text-align:left; margin-bottom:14px;">
+        <label>Senha / PIN de Segurança *</label>
+        <input type="password" id="vault_pin" autocomplete="off" placeholder="Digite sua senha ou PIN" onkeydown="if(event.key==='Enter') desbloquearCofre()">
+      </div>
+
+      <button class="btn-full" id="btnUnlockVault" onclick="desbloquearCofre()">🔓 Desbloquear Acesso</button>
+
+      <button type="button" class="vault-link-btn" id="btnToggleVaultUrl" onclick="alternarModoTrocaUrlCofre()">
+        Conectar outra planilha / Trocar URL
+      </button>
+    </div>
+  </div>
+
+  <!-- TOP HEADER SEM LINHA (OPÇÃO 1: DESFOQUE PROGRESSIVO ESTILO iOS) -->
+  <header class="ios-header">
+    <div class="hdr-blur-stack">
+      <div id="hdrLayerLow" class="hdr-blur-layer hdr-bl-low"></div>
+      <div id="hdrLayerMid" class="hdr-blur-layer hdr-bl-mid"></div>
+      <div id="hdrLayerTop" class="hdr-blur-layer hdr-bl-top"></div>
+      <div id="hdrTintFade" class="hdr-tint-fade"></div>
+    </div>
+    <div class="ios-header-inner">
+      <div class="header-title">
+        <h1>
+          <span>💎 Controle <span style="color:#a5b4fc">Financeiro</span></span>
+          <span class="dot" id="syncDot" title="Status da sincronização"></span>
+        </h1>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="icon-btn" onclick="irParaMesAtual()" title="Ir para o Mês Vigente">📍 <span id="btnLblVigente" style="font-size:11.5px;">Vigente</span></button>
+        <button class="icon-btn" id="btnSync" onclick="sincronizarPlanilha(true)" title="Sincronizar com Google Sheets" style="width:35px; padding:0;">🔄</button>
+        <button class="icon-btn" onclick="bloquearAplicativoAgora()" title="Trancar Aplicativo" style="width:35px; padding:0;">🔒</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Banner exibido apenas enquanto a URL do Apps Script não foi configurada -->
+    <div class="setup-banner" id="setupBanner" style="display:none;">
+      <div>
+        <strong>🔗 Conecte à sua Planilha Google</strong><br>
+        <span style="color:#cbd5e1">Cole a URL da API do Apps Script em Ajustes para sincronizar em tempo real.</span>
+      </div>
+      <button onclick="abrirTab('ajustes')">Conectar</button>
+    </div>
+
+    <!-- ======================= TAB 1: RESUMO (MÊS VIGENTE + CONSOLIDADO 2026) ======================= -->
+    <section id="view-resumo" class="view active">
+      <div class="month-switcher">
+        <button class="month-nav-btn" onclick="trocarMes(-1)">◀</button>
+        <div class="month-current" onclick="irParaMesAtual()">
+          <strong id="lblMesAtual">Carregando...</strong>
+          <span id="lblAnoBadge">📍 Mês Vigente</span>
+        </div>
+        <button class="month-nav-btn" onclick="trocarMes(1)">▶</button>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-label">
+          <span>Saldo Livre do Mês</span>
+          <span class="badge b-green" id="heroBadgeVigente">📍 Mês Vigente</span>
+        </div>
+        <div class="hero-balance" id="heroSaldo">R$ 0,00</div>
+        <div class="hero-metrics">
+          <div class="hm-item">
+            <span>💰 Ganhos</span>
+            <strong style="color:#34d399" id="heroGanhos">R$ 0,00</strong>
+          </div>
+          <div class="hm-item">
+            <span>📌 Fixos</span>
+            <strong style="color:#fbbf24" id="heroFixos">R$ 0,00</strong>
+          </div>
+          <div class="hm-item">
+            <span>💳 Parcelas</span>
+            <strong style="color:#a5b4fc" id="heroParcelas">R$ 0,00</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <div class="lbl" id="kpiProjLbl">🟣 Próximo Ano</div>
+          <div class="val" style="color:#d8b4fe" id="kpi2027Val">R$ 0,00</div>
+          <div class="sub" id="kpi2027Sub">0 compras em 2028+</div>
+        </div>
+        <div class="mini-card">
+          <div class="lbl">⏳ Falta Quitar (Ativas)</div>
+          <div class="val" style="color:#7dd3fc" id="kpiFaltaVal">R$ 0,00</div>
+          <div class="sub" id="kpiFaltaSub">Novos parcelamentos</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>🪜 Escada de Parcelas</h3>
+          <span class="badge b-purple" id="badgeAnoMax">Ciclo Atual</span>
+        </div>
+        <div style="height:190px; position:relative;">
+          <canvas id="chartMobile"></canvas>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:2px 2px 9px 2px;">
+          <h3 style="margin:0; font-size:14px; font-weight:800; color:#f1f5f9;">💳 Meus Cartões & Fatura do Mês</h3>
+        </div>
+        <div class="cards-carousel" id="listaCartoesResumo"></div>
+      </div>
+    </section>
+
+    <!-- ======================= TAB 2: FATURA DO MÊS ======================= -->
+    <section id="view-fatura" class="view">
+      <div class="month-switcher">
+        <button class="month-nav-btn" onclick="trocarMes(-1)">◀</button>
+        <div class="month-current" onclick="irParaMesAtual()">
+          <strong id="lblMesFatura">Carregando...</strong>
+          <span id="lblResumoFatura">Toque no status para alternar Paga / A pagar</span>
+        </div>
+        <button class="month-nav-btn" onclick="trocarMes(1)">▶</button>
+      </div>
+
+      <div class="pill-bar">
+        <button class="pill active" onclick="filtrarTipoFatura('TODOS', this)">Tudo do Mês</button>
+        <button class="pill" onclick="filtrarTipoFatura('PARCELAS', this)">💳 Parcelas</button>
+        <button class="pill" onclick="filtrarTipoFatura('FIXOS', this)">📌 Fixas</button>
+        <button class="pill" onclick="filtrarTipoFatura('GANHOS', this)">💰 Ganhos</button>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <button class="btn-secondary" onclick="quitarMesInteiro()">✅ Marcar Todas as Contas deste Mês como Pagas</button>
+      </div>
+
+      <div class="card" id="listaItensMes"></div>
+    </section>
+
+    <!-- ======================= TAB 3: LANÇAR NOVA FATURA (VALOR TOTAL + BOTÕES) ======================= -->
+    <section id="view-lancar" class="view">
+      <div class="segmented">
+        <button class="seg-btn active" onclick="mudarTipoLancamento('compra', this)">💳 Nova Fatura</button>
+        <button class="seg-btn" onclick="mudarTipoLancamento('fixa', this)">📌 Conta Fixa</button>
+        <button class="seg-btn" onclick="mudarTipoLancamento('ganho', this)">💰 Ganho</button>
+      </div>
+
+      <!-- FORM 1: NOVA COMPRA / FATURA COM VALOR TOTAL + BOTÕES DE PARCELAS -->
+      <div id="form-compra" class="card">
+        <div class="field">
+          <label>1. O que você comprou? *</label>
+          <input type="text" id="f_desc" placeholder="Ex.: Mercado Livre, Geladeira, Tênis...">
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>2. Valor Total (R$) *</label>
+            <input type="number" id="f_vt" inputmode="decimal" step="0.01" placeholder="Ex: 100,00" oninput="renderBotoesEPreviewMobile()">
+          </div>
+          <div class="field">
+            <label>Minha Parte Total (R$)</label>
+            <input type="number" id="f_vmt" inputmode="decimal" step="0.01" placeholder="100% meu" oninput="renderBotoesEPreviewMobile()">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>3. Quantidade de Parcelas (Toque no botão) *</label>
+          <input type="hidden" id="f_tot" value="">
+          <div class="parc-btn-grid" id="gridBotoesParcelasMobile"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px;">
+            <span style="font-size:11.5px; color:var(--muted);">Mais de 12 parcelas?</span>
+            <input type="number" id="f_tot_extra" inputmode="numeric" min="13" max="72" placeholder="Ex: 18x" style="width:105px; padding:8px 10px;" oninput="escolherParcelaExtraMobile(this.value)">
+          </div>
+        </div>
+
+        <!-- Resultado do Cálculo Automático -->
+        <div class="preview-card" id="f_preview"></div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Cartão</label>
+            <select id="f_cartao">
+              <option>C6 Bank</option>
+              <option>Itaú</option>
+              <option>Nubank</option>
+              <option>-</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Categoria *</label>
+            <select id="f_cat" onchange="verificarCategoriaOutro('compra')"></select>
+          </div>
+        </div>
+
+        <div class="outro-box" id="wrapOutroCompra">
+          <label style="display:block; font-size:11px; font-weight:700; color:#c7d2fe; text-transform:uppercase; margin-bottom:6px;">
+            🏷️ Qual categoria atrelar a esta compra? *
+          </label>
+          <input type="text" id="f_cat_outro" placeholder="Ex.: Pet, Reforma, Presente, Saúde...">
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>1ª Fatura em</label>
+            <select id="f_fatura" onchange="renderBotoesEPreviewMobile()"></select>
+          </div>
+          <div class="field">
+            <label>Status Inicial</label>
+            <select id="f_status">
+              <option value="A pagar">A pagar</option>
+              <option value="Paga">Paga</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Data da Compra</label>
+          <input type="text" id="f_data" placeholder="DD/MM/AAAA">
+        </div>
+
+        <button class="btn-full" id="btnSalvarCompra" onclick="salvarNovaCompraMobile()">
+          🚀 Lançar Fatura & Gerar Parcelas
+        </button>
+      </div>
+
+      <!-- FORM 2: DESPESA FIXA -->
+      <div id="form-fixa" class="card" style="display:none;">
+        <div class="field">
+          <label>Descrição da Conta Fixa *</label>
+          <input type="text" id="fx_desc" placeholder="Ex.: Academia, Internet, Seguro...">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Valor Mensal (R$) *</label>
+            <input type="number" id="fx_val" inputmode="decimal" step="0.01" placeholder="0,00">
+          </div>
+          <div class="field">
+            <label>Dia Vencimento</label>
+            <input type="number" id="fx_dia" inputmode="numeric" min="1" max="31" value="10">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Categoria *</label>
+            <select id="fx_cat" onchange="verificarCategoriaOutro('fixa')"></select>
+          </div>
+          <div class="field">
+            <label>Forma / Cartão</label>
+            <select id="fx_forma">
+              <option>Dinheiro/PIX</option>
+              <option>Cartão de Crédito (C6 Bank)</option>
+              <option>Cartão de Crédito (Itaú)</option>
+              <option>Cartão de Crédito (Nubank)</option>
+              <option>Débito Automático (Santander)</option>
+              <option>Cartão de Crédito (Santander)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="outro-box" id="wrapOutroFixa">
+          <label style="display:block; font-size:11px; font-weight:700; color:#c7d2fe; text-transform:uppercase; margin-bottom:6px;">
+            🏷️ Qual categoria atrelar a esta conta fixa? *
+          </label>
+          <input type="text" id="fx_cat_outro" placeholder="Ex.: Condomínio, Streaming, Curso...">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Mês Inicial</label>
+            <select id="fx_comp"></select>
+          </div>
+          <div class="field">
+            <label>Recorrência</label>
+            <select id="fx_rec">
+              <option value="1">Repetir até Dezembro</option>
+              <option value="0">Apenas neste mês</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-full" id="btnSalvarFixa" onclick="salvarFixaMobile()">📌 Salvar Despesa Fixa</button>
+      </div>
+
+      <!-- FORM 3: GANHO / RENDA -->
+      <div id="form-ganho" class="card" style="display:none;">
+        <div class="field">
+          <label>Descrição do Ganho *</label>
+          <input type="text" id="gn_desc" placeholder="Ex.: Salário, Bônus, 13º, Cliente...">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Valor (R$) *</label>
+            <input type="number" id="gn_val" inputmode="decimal" step="0.01" placeholder="0,00">
+          </div>
+          <div class="field">
+            <label>Dia Recebimento</label>
+            <input type="number" id="gn_dia" inputmode="numeric" min="1" max="31" value="5">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Mês</label>
+            <select id="gn_comp"></select>
+          </div>
+          <div class="field">
+            <label>Recorrência</label>
+            <select id="gn_rec">
+              <option value="0">Apenas neste mês</option>
+              <option value="1">Repetir até Dezembro</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-full" id="btnSalvarGanho" onclick="salvarGanhoMobile()">💰 Salvar Ganho</button>
+      </div>
+    </section>
+
+    <!-- ======================= TAB 4: PARCELAS & CONSOLIDADO 2026 ======================= -->
+    <section id="view-parcelas" class="view">
+      <div class="pill-bar" id="pillsParcelas">
+        <button class="pill active" data-sit="ABERTAS" onclick="filtrarParcelamentos('ABERTAS', this)">🟡 Em Aberto</button>
+        <button class="pill" data-sit="RETRO2026" onclick="filtrarParcelamentos('RETRO2026', this)">📊 Consolidado 2026</button>
+        <button class="pill" id="pillAnoFuturo" data-sit="FUTURO" onclick="filtrarParcelamentos('FUTURO', this)">🟣 Próx. Ano</button>
+        <button class="pill" data-sit="ALL" onclick="filtrarParcelamentos('ALL', this)">Todas Ativas</button>
+        <button class="pill" data-sit="QUITADAS" onclick="filtrarParcelamentos('QUITADAS', this)">✅ Quitadas</button>
+      </div>
+
+      <div class="field">
+        <input type="text" id="buscaCompraMobile" placeholder="🔍 Buscar compra, categoria ou cartão..." oninput="renderParcelamentosMobile()">
+      </div>
+
+      <div id="listaParcelamentosMobile"></div>
+    </section>
+
+    <!-- ======================= TAB 5: AJUSTES & CONEXÃO ======================= -->
+    <section id="view-ajustes" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h3>🔗 Conexão com sua Planilha Google</h3>
+        </div>
+        <p style="font-size:12.5px; color:var(--muted); margin-top:0; line-height:1.5;">
+          Cole abaixo a URL de <strong>App da Web</strong> gerada no menu <em>Extensões → Apps Script → Implantar</em> da sua planilha e informe o seu PIN de segurança.
+        </p>
+        <div class="field">
+          <label>URL da API (Google Apps Script /exec)</label>
+          <input type="url" id="cfg_url" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div class="field">
+          <label>PIN de Segurança</label>
+          <input type="password" id="cfg_pin" autocomplete="off" placeholder="Adicione sua senha ou PIN de segurança" value="">
+        </div>
+        <button class="btn-full" onclick="salvarConfigESincronizar()">💾 Salvar e Testar Sincronização</button>
+        <button class="btn-secondary" style="margin-top:10px; color:#fda4af; border-color:rgba(244,63,94,0.35);" onclick="desconectarETrocarPlanilha()">
+          🔄 Desconectar / Trocar de Planilha neste Aparelho
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>⚡ Ações Rápidas & Consolidado</h3>
+        </div>
+        <button class="btn-secondary" style="margin-bottom:10px;" onclick="abrirConsolidado2026Direto()">
+          📊 Abrir Consolidado Controle Financeiro 2026
+        </button>
+        <button class="btn-secondary" style="margin-bottom:10px;" onclick="acionarProjecao2027Mobile()">
+          📋 Opcional: Copiar Assinaturas e Salário Base p/ 2027
+        </button>
+        <button class="btn-secondary" onclick="bloquearAplicativoAgora()">
+          🔒 Trancar Aplicativo Agora (Exigir Senha)
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>📲 Como instalar na Tela de Início do iPhone</h3>
+        </div>
+        <ol style="margin:0; padding-left:18px; color:#cbd5e1; font-size:12.5px; line-height:1.7;">
+          <li>Abra o link deste aplicativo no <strong>Safari</strong> do seu iPhone.</li>
+          <li>Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima na barra do Safari).</li>
+          <li>Role e toque em <strong>Adicionar à Tela de Início</strong> → <strong>Adicionar</strong>.</li>
+          <li>Sempre que abrir, ele trará direto o <strong>Mês Vigente</strong>!</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM FLOATING CAPSULE NAVIGATION BAR (OPÇÃO 3: EMOJIS ORIGINAIS + CÁPSULA ÍNDIGO/ROXA) -->
+  <div class="tabbar-wrap">
+    <nav class="tabbar" id="floatingTabbar" style="--active-tab-idx: 0;">
+      <div class="tab-pill-indicator" id="tabPillIndicator"></div>
+
+      <button class="tab-item active" data-tab="resumo" data-idx="0" onclick="abrirTab('resumo')">
+        <span class="emo">🏠</span>
+        <span class="tab-lbl">Resumo</span>
+      </button>
+
+      <button class="tab-item" data-tab="fatura" data-idx="1" onclick="abrirTab('fatura')">
+        <span class="emo">🧾</span>
+        <span class="tab-lbl">Fatura</span>
+      </button>
+
+      <button class="tab-item" data-tab="lancar" data-idx="2" onclick="abrirTab('lancar')">
+        <span class="emo">➕</span>
+        <span class="tab-lbl">Lançar</span>
+      </button>
+
+      <button class="tab-item" data-tab="parcelas" data-idx="3" onclick="abrirTab('parcelas')">
+        <span class="emo">💳</span>
+        <span class="tab-lbl">Parcelas</span>
+      </button>
+
+      <button class="tab-item" data-tab="ajustes" data-idx="4" onclick="abrirTab('ajustes')">
+        <span class="emo">⚙️</span>
+        <span class="tab-lbl">Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const MESES_PT = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+    const LS_CFG = "fin2627_cfg_v2_url_only";
+    const SS_AUTH = "fin_vault_session_v1";
+    const LS_LOCKOUT = "fin_vault_lockout_v1";
+    const LS_CUSTOM_CATS = "fin_custom_cats_v1";
+
+    let SESSION_PIN = "";
+    let STATE = null;
+    let mesIdxSelecionado = 0;
+    let filtroFaturaTipo = "TODOS";
+    let filtroParcSit = "ABERTAS";
+    let chartMob = null;
+
+    function obterCompetenciaVigente() {
+      const hoje = new Date();
+      return MESES_PT[hoje.getMonth()] + " " + hoje.getFullYear();
+    }
+
+    function lerCategoriasCustomLocais() {
+      try { return JSON.parse(localStorage.getItem(LS_CUSTOM_CATS) || "[]"); } catch (e) { return []; }
+    }
+
+    function salvarCategoriaCustomLocal(novaCat) {
+      const limpa = String(novaCat || "").trim();
+      if (!limpa) return;
+      const lista = lerCategoriasCustomLocais();
+      if (!lista.some(c => c.toLowerCase() === limpa.toLowerCase())) {
+        lista.push(limpa);
+        localStorage.setItem(LS_CUSTOM_CATS, JSON.stringify(lista));
+      }
+      if (STATE && STATE.categoriasDisponiveis) {
+        if (!STATE.categoriasDisponiveis.some(c => c.toLowerCase() === limpa.toLowerCase())) {
+          const semOutro = STATE.categoriasDisponiveis.filter(c => c !== "Outro" && c !== "Outros");
+          semOutro.push(limpa);
+          semOutro.push("Outro");
+          STATE.categoriasDisponiveis = semOutro;
+        }
+      }
+    }
+
+    function brl(v) {
+      return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+    function compToIdx(str) {
+      const p = String(str || "").trim().split(/\s+/);
+      if (p.length < 2) return 0;
+      return parseInt(p[1], 10) * 12 + MESES_PT.indexOf(p[0]);
+    }
+    function idxToComp(idx) {
+      return MESES_PT[idx % 12] + " " + Math.floor(idx / 12);
+    }
+
+    function criarEstadoNeutroInicial() {
+      const compVig = obterCompetenciaVigente();
+      const idxVig = compToIdx(compVig);
+      const anoVig = Math.floor(idxVig / 12);
+      const fluxo = [];
+      for (let a = 2026; a <= Math.max(2028, anoVig + 1); a++) {
+        for (let m = 0; m < 12; m++) {
+          fluxo.push({
+            competencia: MESES_PT[m] + " " + a,
+            ano: a,
+            ganhos: 0, fixos: 0, variaveis: 0,
+            faturaCartoes: 0, qtdParcelas: 0, saldo: 0, comprometimento: 0
+          });
+        }
+      }
+      return {
+        mesVigente: compVig,
+        anoBase: anoVig,
+        anoProjecao: anoVig + 1,
+        spreadsheetUrl: "",
+        fluxoMensal: fluxo,
+        parcelamentos: [],
+        parcelas: [],
+        despesasFixas: [],
+        ganhosLista: [],
+        orcamentos: [],
+        cartoes: [],
+        retroativo2026: { resumoMensal: [], compras: [] },
+        categoriasDisponiveis: ["Casa","Mercado","Dom","Lazer","Assinatura","Restaurante","Farmácia e Saúde","Pessoal","Presente","Uber","Ifood","Outro"],
+        cartoesDisponiveis: ["C6 Bank","Nubank","Santander","Itaú","Outro / Sem Cartão"],
+        competenciasDisponiveis: fluxo.map(x => x.competencia)
+      };
+    }
+
+    function lerConfig() {
+      // Migra URL caso o usuário já tivesse configurado na versão v1 e apaga qualquer PIN antigo salvo em disco
+      try {
+        const legado = JSON.parse(localStorage.getItem("fin2627_cfg_v1") || "null");
+        if (legado && legado.url) {
+          localStorage.setItem(LS_CFG, JSON.stringify({ url: legado.url }));
+        }
+        localStorage.removeItem("fin2627_cfg_v1");
+        localStorage.removeItem("fin2728_data_cache_v4");
+      } catch (e) {}
+
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(LS_CFG) || "{}"); } catch (e) {}
+      let memPin = SESSION_PIN;
+      if (!memPin) {
+        try { memPin = sessionStorage.getItem(SS_AUTH) || ""; } catch (e) {}
+        if (memPin) SESSION_PIN = memPin;
+      }
+      return { url: saved.url || "", pin: memPin || "" };
+    }
+
+    // ===================== CONTROLE DO COFRE / TELA DE BLOQUEIO =====================
+    let __forcarMostrarUrlCofre = false;
+
+    function configurarTelaCofre() {
+      const cfg = lerConfig();
+      const overlay = document.getElementById("vaultOverlay");
+      const urlWrap = document.getElementById("vaultUrlWrap");
+      const inpUrl = document.getElementById("vault_url");
+      const inpPin = document.getElementById("vault_pin");
+      const tit = document.getElementById("vaultTitle");
+      const sub = document.getElementById("vaultSub");
+      const btnTog = document.getElementById("btnToggleVaultUrl");
+      const errBox = document.getElementById("vaultErr");
+
+      errBox.style.display = "none";
+      inpPin.value = "";
+
+      const temUrl = Boolean(cfg.url);
+      const mostrarUrl = !temUrl || __forcarMostrarUrlCofre;
+      urlWrap.style.display = mostrarUrl ? "block" : "none";
+      if (mostrarUrl) inpUrl.value = cfg.url || "";
+
+      if (!temUrl) {
+        tit.textContent = "Conectar Cofre Financeiro";
+        sub.textContent = "Cole uma única vez a URL /exec da sua planilha Google e informe sua senha / PIN para desbloquear.";
+        btnTog.style.display = "none";
+      } else {
+        tit.textContent = "Cofre Bloqueado";
+        sub.textContent = __forcarMostrarUrlCofre
+          ? "Altere a URL /exec abaixo ou digite sua senha / PIN para entrar."
+          : "Planilha vinculada neste aparelho. Digite sua senha / PIN para acessar.";
+        btnTog.style.display = "inline-block";
+        btnTog.textContent = __forcarMostrarUrlCofre ? "Ocultar campo de URL" : "Trocar URL / Conectar outra planilha";
+      }
+
+      document.body.classList.add("app-locked");
+      overlay.classList.remove("hidden");
+    }
+
+    function alternarModoTrocaUrlCofre() {
+      __forcarMostrarUrlCofre = !__forcarMostrarUrlCofre;
+      configurarTelaCofre();
+    }
+
+    function exibirErroCofre(msg) {
+      const errBox = document.getElementById("vaultErr");
+      errBox.textContent = msg;
+      errBox.style.display = "block";
+    }
+
+    function verificarBloqueioLocalCofre() {
+      try {
+        const info = JSON.parse(localStorage.getItem(LS_LOCKOUT) || "{}");
+        if (info.until && info.until > Date.now()) {
+          const min = Math.max(1, Math.ceil((info.until - Date.now()) / 60000));
+          return "🔒 Bloqueado por tentativas incorretas. Aguarde " + min + " min.";
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function registrarFalhaLocalCofre() {
+      try {
+        const info = JSON.parse(localStorage.getItem(LS_LOCKOUT) || "{}");
+        const count = (Number(info.count) || 0) + 1;
+        if (count >= 5) {
+          localStorage.setItem(LS_LOCKOUT, JSON.stringify({ count: 0, until: Date.now() + 15 * 60 * 1000 }));
+          return "🔒 5 tentativas incorretas! Acesso bloqueado por 15 minutos.";
+        }
+        localStorage.setItem(LS_LOCKOUT, JSON.stringify({ count: count, until: 0 }));
+        return null;
+      } catch (e) { return null; }
+    }
+
+    function limparFalhasLocaisCofre() {
+      try { localStorage.removeItem(LS_LOCKOUT); } catch (e) {}
+    }
+
+    async function desbloquearCofre() {
+      const msgLock = verificarBloqueioLocalCofre();
+      if (msgLock) {
+        exibirErroCofre(msgLock);
+        return;
+      }
+
+      const cfgAtual = lerConfig();
+      const urlVisivel = document.getElementById("vaultUrlWrap").style.display !== "none";
+      const url = (urlVisivel ? document.getElementById("vault_url").value : cfgAtual.url).trim();
+      const pin = document.getElementById("vault_pin").value.trim();
+
+      if (!url || !url.startsWith("https://script.google.com/")) {
+        __forcarMostrarUrlCofre = true;
+        configurarTelaCofre();
+        exibirErroCofre("⚠️ Cole uma URL válida do Google Apps Script (/exec).");
+        document.getElementById("vault_url").focus();
+        return;
+      }
+      if (!pin) {
+        exibirErroCofre("⚠️ Digite sua senha ou PIN de segurança.");
+        document.getElementById("vault_pin").focus();
+        return;
+      }
+
+      const btn = document.getElementById("btnUnlockVault");
+      btn.disabled = true;
+      btn.textContent = "🔐 Verificando credenciais...";
+      document.getElementById("vaultErr").style.display = "none";
+
+      try {
+        const resp = await fetch(url, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ pin: pin, action: "dados", payload: {} })
+        });
+        const json = await resp.json();
+        if (!json.ok) {
+          const msgLocal = registrarFalhaLocalCofre();
+          exibirErroCofre(msgLocal || json.error || "❌ Senha / PIN incorreto.");
+          document.getElementById("vault_pin").value = "";
+          return;
+        }
+
+        // Autenticado com sucesso! Salva apenas a URL no aparelho e mantém o PIN só na sessão ativa
+        limparFalhasLocaisCofre();
+        localStorage.setItem(LS_CFG, JSON.stringify({ url: url }));
+        SESSION_PIN = pin;
+        try { sessionStorage.setItem(SS_AUTH, pin); } catch (e) {}
+
+        document.getElementById("cfg_url").value = url;
+        document.getElementById("cfg_pin").value = "";
+        document.getElementById("vault_pin").value = "";
+        __forcarMostrarUrlCofre = false;
+
+        aplicarEstado(json.dados, false, true);
+        irParaMesAtual();
+
+        const dot = document.getElementById("syncDot");
+        dot.classList.add("live");
+        document.getElementById("setupBanner").style.display = "none";
+
+        document.body.classList.remove("app-locked");
+        document.getElementById("vaultOverlay").classList.add("hidden");
+        toast("🔓 Cofre desbloqueado com sucesso!");
+      } catch (err) {
+        exibirErroCofre("❌ Não foi possível validar na API. Verifique a URL /exec e sua conexão.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔓 Desbloquear Acesso";
+      }
+    }
+
+    function bloquearAplicativoAgora() {
+      SESSION_PIN = "";
+      try { sessionStorage.removeItem(SS_AUTH); } catch (e) {}
+      aplicarEstado(criarEstadoNeutroInicial(), false, true);
+      __forcarMostrarUrlCofre = false;
+      configurarTelaCofre();
+    }
+
+    const MAPA_ABAS_INFO = {
+      resumo:   { idx: 0 },
+      fatura:   { idx: 1 },
+      lancar:   { idx: 2 },
+      parcelas: { idx: 3 },
+      ajustes:  { idx: 4 }
+    };
+
+    // ===================== ROLAGEM FLUÍDA 60FPS: CABEÇALHO SEM LINHA (OPÇÃO 1) + MENU INFERIOR (VERSÃO 1) =====================
+    let __lastScrollY = 0;
+    let __ignoreScrollUntil = 0;
+    let __navTargetP = 0;
+    let __navCurrentP = 0;
+    let __hdrTargetP = 0;
+    let __hdrCurrentP = 0;
+
+    function aplicarProgressoCabecalho(p) {
+      const lTop = document.getElementById("hdrLayerTop");
+      const lMid = document.getElementById("hdrLayerMid");
+      const lLow = document.getElementById("hdrLayerLow");
+      const tint = document.getElementById("hdrTintFade");
+      if (!lTop || !lMid || !lLow || !tint) return;
+
+      lTop.style.backdropFilter = `blur(${(18 * p).toFixed(1)}px) saturate(180%)`;
+      lTop.style.webkitBackdropFilter = `blur(${(18 * p).toFixed(1)}px) saturate(180%)`;
+      lMid.style.backdropFilter = `blur(${(9 * p).toFixed(1)}px) saturate(170%)`;
+      lMid.style.webkitBackdropFilter = `blur(${(9 * p).toFixed(1)}px) saturate(170%)`;
+      lLow.style.backdropFilter = `blur(${(3.5 * p).toFixed(1)}px)`;
+      lLow.style.webkitBackdropFilter = `blur(${(3.5 * p).toFixed(1)}px)`;
+
+      const topAlpha = (0.72 - 0.16 * p).toFixed(2);
+      const midAlpha = (0.30 - 0.08 * p).toFixed(2);
+      tint.style.background = `linear-gradient(to bottom, rgba(9, 13, 22, ${topAlpha}) 0%, rgba(14, 19, 34, ${midAlpha}) 52%, rgba(9, 13, 22, 0) 100%)`;
+    }
+
+    function aplicarProgressoMenuFlutuante(p) {
+      const wrap = document.querySelector(".tabbar-wrap");
+      const bar = document.getElementById("floatingTabbar");
+      if (!wrap || !bar) return;
+
+      const scale = 1 - (0.38 * p);
+      const ty = 48 * p;
+      const op = Math.max(0, 1 - Math.pow(p, 1.15));
+
+      wrap.style.transform = `translateY(${ty.toFixed(2)}px) scale(${scale.toFixed(3)})`;
+      wrap.style.opacity = op.toFixed(3);
+      bar.style.pointerEvents = p > 0.88 ? "none" : "auto";
+
+      document.querySelectorAll(".tab-lbl").forEach(l => {
+        l.style.opacity = String(Math.max(0, 1 - p * 1.4));
+        l.style.maxHeight = `${Math.max(0, (1 - p) * 14).toFixed(1)}px`;
+      });
+    }
+
+    (function iniciarLoopFluidoMenu() {
+      function step() {
+        const diffNav = __navTargetP - __navCurrentP;
+        if (Math.abs(diffNav) > 0.0008) {
+          __navCurrentP += diffNav * 0.14;
+          aplicarProgressoMenuFlutuante(__navCurrentP);
+        }
+        const diffHdr = __hdrTargetP - __hdrCurrentP;
+        if (Math.abs(diffHdr) > 0.0008) {
+          __hdrCurrentP += diffHdr * 0.16;
+          aplicarProgressoCabecalho(__hdrCurrentP);
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    })();
+
+    window.addEventListener("scroll", () => {
+      const y = Math.max(0, window.scrollY || window.pageYOffset || 0);
+      __hdrTargetP = Math.max(0, Math.min(1, y / 55));
+
+      if (Date.now() < __ignoreScrollUntil) {
+        __lastScrollY = y;
+        return;
+      }
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const dy = y - __lastScrollY;
+      __lastScrollY = y;
+
+      if (y <= 16 || maxScroll <= 40) {
+        __navTargetP = 0;
+        return;
+      }
+      if (dy < 0 && y >= maxScroll - 8) {
+        return;
+      }
+      __navTargetP = Math.max(0, Math.min(1, __navTargetP + dy / 150));
+    }, { passive: true });
+
+    function abrirTab(nome) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + nome).classList.add("active");
+
+      const info = MAPA_ABAS_INFO[nome] || { idx: 0 };
+      const bar = document.getElementById("floatingTabbar");
+      if (bar) bar.style.setProperty("--active-tab-idx", String(info.idx));
+
+      if (nome === "ajustes") {
+        // Garante que o campo PIN nunca venha pré-preenchido ao abrir a aba Ajustes
+        const inpPin = document.getElementById("cfg_pin");
+        if (inpPin) inpPin.value = "";
+      }
+
+      document.querySelectorAll(".tab-item").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === nome);
+      });
+
+      __navTargetP = 0;
+      __hdrTargetP = 0;
+      __ignoreScrollUntil = Date.now() + 450;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ===================== COMUNICAÇÃO COM A API APPS SCRIPT =====================
+    async function chamarApi(action, payload = {}) {
+      const cfg = lerConfig();
+      if (!cfg.url) throw new Error("NO_API_URL");
+
+      const resp = await fetch(cfg.url, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ pin: cfg.pin, action: action, payload: payload })
+      });
+      const json = await resp.json();
+      if (!json.ok) {
+        if (json.authError) {
+          bloquearAplicativoAgora();
+          exibirErroCofre(json.error || "❌ Sessão expirada ou PIN inválido.");
+        }
+        throw new Error(json.error || "Erro na API da planilha");
+      }
+      return json;
+    }
+
+    async function sincronizarPlanilha(mostrarAviso = false, forcarVigente = false) {
+      const cfg = lerConfig();
+      const btn = document.getElementById("btnSync");
+      const dot = document.getElementById("syncDot");
+
+      if (!cfg.url || !cfg.pin) {
+        document.getElementById("setupBanner").style.display = "flex";
+        dot.classList.remove("live");
+        dot.title = !cfg.url ? "Modo Local • Conecte a URL da API em Ajustes" : "Informe seu PIN de segurança em Ajustes";
+        if (mostrarAviso) abrirTab("ajustes");
+        return;
+      }
+
+      document.getElementById("setupBanner").style.display = "none";
+      btn.classList.add("spinning");
+      dot.title = "Sincronizando...";
+
+      try {
+        const res = await chamarApi("dados");
+        aplicarEstado(res.dados, true, forcarVigente);
+        dot.classList.add("live");
+        const agora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        dot.title = "Sincronizado com Google Sheets • " + agora;
+        if (mostrarAviso) toast("✅ Sincronizado com o Google Sheets!");
+      } catch (err) {
+        dot.classList.remove("live");
+        dot.title = "Offline (cache local)";
+        if (mostrarAviso) toast("❌ " + (err.message || err));
+      } finally {
+        btn.classList.remove("spinning");
+      }
+    }
+
+    function salvarConfigESincronizar() {
+      const url = document.getElementById("cfg_url").value.trim();
+      const pinDigitado = document.getElementById("cfg_pin").value.trim();
+      const pinSalvo = lerConfig().pin;
+      const pin = pinDigitado || pinSalvo;
+
+      if (!url || !url.startsWith("https://script.google.com/")) {
+        toast("⚠️ Cole uma URL válida do Google Apps Script (/exec).");
+        return;
+      }
+      if (!pin) {
+        toast("⚠️ Adicione sua senha ou PIN de segurança.");
+        document.getElementById("cfg_pin").focus();
+        return;
+      }
+      localStorage.setItem(LS_CFG, JSON.stringify({ url }));
+      SESSION_PIN = pin;
+      try { sessionStorage.setItem(SS_AUTH, pin); } catch (e) {}
+      document.getElementById("cfg_pin").value = "";
+      toast("⏳ Validando conexão segura...");
+      sincronizarPlanilha(true, true).then(() => abrirTab("resumo"));
+    }
+
+    function desconectarETrocarPlanilha() {
+      localStorage.removeItem(LS_CFG);
+      SESSION_PIN = "";
+      try { sessionStorage.removeItem(SS_AUTH); } catch (e) {}
+      document.getElementById("cfg_url").value = "";
+      document.getElementById("cfg_pin").value = "";
+      aplicarEstado(criarEstadoNeutroInicial(), false, true);
+      __forcarMostrarUrlCofre = true;
+      configurarTelaCofre();
+    }
+
+    // ===================== GERENCIAMENTO DE ESTADO =====================
+    function aplicarEstado(dados, salvarCache = false, forcarMesVigente = false) {
+      const compVig = obterCompetenciaVigente();
+      const idxVig = compToIdx(compVig);
+
+      if (!dados.retroativo2026) {
+        dados.retroativo2026 = { resumoMensal: [], compras: [] };
+      }
+
+      if (!dados.fluxoMensal) dados.fluxoMensal = [];
+      if (!dados.fluxoMensal.some(m => m.competencia === compVig)) {
+        const ps = (dados.parcelas || []).filter(p => p.competencia === compVig);
+        const fx = (dados.despesasFixas || []).filter(f => f.competencia === compVig);
+        const gn = (dados.ganhosLista || []).filter(g => g.competencia === compVig);
+        const gVal = gn.reduce((s, x) => s + x.valor, 0);
+        const fVal = fx.reduce((s, x) => s + x.valor, 0);
+        const vVal = ps.reduce((s, x) => s + x.minhaParte, 0);
+        dados.fluxoMensal.push({
+          competencia: compVig,
+          ano: Math.floor(idxVig / 12),
+          ganhos: gVal, fixos: fVal, variaveis: vVal,
+          faturaCartoes: ps.reduce((s, x) => s + x.valorCartao, 0),
+          qtdParcelas: ps.length,
+          saldo: gVal - fVal - vVal,
+          comprometimento: gVal > 0 ? (fVal + vVal) / gVal : 0
+        });
+      }
+      dados.fluxoMensal.sort((a, b) => compToIdx(a.competencia) - compToIdx(b.competencia));
+
+      if (!dados.competenciasDisponiveis) {
+        dados.competenciasDisponiveis = dados.fluxoMensal.map(m => m.competencia);
+      }
+      if (!dados.competenciasDisponiveis.includes(compVig)) {
+        dados.competenciasDisponiveis.unshift(compVig);
+      }
+
+      const compAlvo = forcarMesVigente
+        ? compVig
+        : ((STATE && STATE.fluxoMensal && STATE.fluxoMensal[mesIdxSelecionado])
+            ? STATE.fluxoMensal[mesIdxSelecionado].competencia
+            : compVig);
+
+      STATE = dados;
+      const novoIdx = STATE.fluxoMensal.findIndex(m => m.competencia === compAlvo);
+      mesIdxSelecionado = novoIdx >= 0 ? novoIdx : Math.max(0, STATE.fluxoMensal.findIndex(m => m.competencia === compVig));
+
+      document.getElementById("btnLblVigente").textContent = compVig.slice(0, 3) + "/" + compVig.slice(-2);
+
+      // BLINDAGEM: não grava dados financeiros em disco (localStorage) nem expõe URL/ID do Google Sheets
+      delete dados.spreadsheetUrl;
+      popularSelectsFormularios(null, forcarMesVigente);
+      renderTudo();
+    }
+
+    function popularSelectsFormularios(selecionarCategoriaNova = null, forcarCompVigente = false) {
+      const baseCats = (STATE.categoriasDisponiveis || ["Casa","Dom","Mercado","Carro/Moto","Lazer","Estudos","Assinatura"])
+        .filter(c => c && c !== "Outro" && c !== "Outros");
+      lerCategoriasCustomLocais().forEach(c => {
+        if (!baseCats.some(x => x.toLowerCase() === c.toLowerCase())) baseCats.push(c);
+      });
+
+      ["f_cat", "fx_cat"].forEach(id => {
+        const sel = document.getElementById(id);
+        const valorAnterior = selecionarCategoriaNova || sel.value;
+        sel.innerHTML = "";
+        baseCats.forEach(c => {
+          const o = document.createElement("option");
+          o.value = c; o.textContent = c;
+          sel.appendChild(o);
+        });
+        const optOutro = document.createElement("option");
+        optOutro.value = "__OUTRO__";
+        optOutro.textContent = "➕ Outro (Adicionar nova...)";
+        sel.appendChild(optOutro);
+
+        if (valorAnterior && valorAnterior !== "__OUTRO__" && baseCats.includes(valorAnterior)) {
+          sel.value = valorAnterior;
+        } else if (id === "fx_cat" && baseCats.includes("Assinatura")) {
+          sel.value = "Assinatura";
+        }
+      });
+
+      verificarCategoriaOutro("compra");
+      verificarCategoriaOutro("fixa");
+
+      // Popula Cartões dinamicamente de acordo com a planilha conectada (Marcos ou Larissa)
+      const selCard = document.getElementById("f_cartao");
+      if (selCard) {
+        const cardAnt = selCard.value;
+        const cardsPlanilha = [];
+        (STATE.cartoes || []).forEach(c => {
+          const nm = String(c.cartao || "").trim();
+          if (nm && !cardsPlanilha.includes(nm)) cardsPlanilha.push(nm);
+        });
+        (STATE.cartoesDisponiveis || ["C6 Bank", "Nubank", "Santander", "Itaú"]).forEach(nm => {
+          const limpo = String(nm || "").trim();
+          if (limpo && !limpo.toLowerCase().includes("outro") && !cardsPlanilha.includes(limpo)) cardsPlanilha.push(limpo);
+        });
+        cardsPlanilha.push("-");
+        selCard.innerHTML = "";
+        cardsPlanilha.forEach(nm => {
+          const o = document.createElement("option");
+          o.value = nm; o.textContent = nm;
+          selCard.appendChild(o);
+        });
+        if (cardAnt && cardsPlanilha.includes(cardAnt)) selCard.value = cardAnt;
+      }
+
+      const compVig = obterCompetenciaVigente();
+      const comps = STATE.competenciasDisponiveis || STATE.fluxoMensal.map(m => m.competencia);
+      ["f_fatura", "fx_comp", "gn_comp"].forEach(id => {
+        const el = document.getElementById(id);
+        const ant = el.value;
+        el.innerHTML = "";
+        comps.forEach(c => {
+          const o = document.createElement("option");
+          o.value = c;
+          o.textContent = c === compVig ? "📍 " + c + " (Vigente)" : c;
+          el.appendChild(o);
+        });
+        if (!forcarCompVigente && ant && comps.includes(ant)) {
+          el.value = ant;
+        } else if (comps.includes(compVig)) {
+          el.value = compVig;
+        }
+      });
+    }
+
+    function verificarCategoriaOutro(modo) {
+      if (modo === "compra") {
+        const isOutro = document.getElementById("f_cat").value === "__OUTRO__";
+        const wrap = document.getElementById("wrapOutroCompra");
+        wrap.classList.toggle("show", isOutro);
+        if (isOutro) setTimeout(() => document.getElementById("f_cat_outro").focus(), 60);
+      } else {
+        const isOutro = document.getElementById("fx_cat").value === "__OUTRO__";
+        const wrap = document.getElementById("wrapOutroFixa");
+        wrap.classList.toggle("show", isOutro);
+        if (isOutro) setTimeout(() => document.getElementById("fx_cat_outro").focus(), 60);
+      }
+    }
+
+    function trocarMes(delta) {
+      mesIdxSelecionado = Math.max(0, Math.min(STATE.fluxoMensal.length - 1, mesIdxSelecionado + delta));
+      renderResumo();
+      renderFaturaMes();
+    }
+
+    function irParaMesAtual() {
+      const alvo = obterCompetenciaVigente();
+      const idx = STATE.fluxoMensal.findIndex(m => m.competencia === alvo);
+      mesIdxSelecionado = idx >= 0 ? idx : 0;
+      const compSel = STATE.fluxoMensal[mesIdxSelecionado]?.competencia;
+      if (compSel) {
+        ["f_fatura", "fx_comp", "gn_comp"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && Array.from(el.options).some(o => o.value === compSel)) el.value = compSel;
+        });
+      }
+      renderResumo();
+      renderFaturaMes();
+      renderBotoesEPreviewMobile();
+    }
+
+    function renderTudo() {
+      renderResumo();
+      renderFaturaMes();
+      renderParcelamentosMobile();
+      renderBotoesEPreviewMobile();
+    }
+
+    // ===================== RENDER TAB 1: RESUMO =====================
+    function renderResumo() {
+      const m = STATE.fluxoMensal[mesIdxSelecionado] || STATE.fluxoMensal[0];
+      const compVig = obterCompetenciaVigente();
+      const ehVigente = m.competencia === compVig;
+
+      document.getElementById("lblMesAtual").textContent = m.competencia;
+      const badgeEl = document.getElementById("lblAnoBadge");
+      badgeEl.textContent = ehVigente
+        ? "📍 Mês Vigente Atual • " + m.qtdParcelas + " parcela(s) ativas"
+        : "Toque aqui p/ voltar ao Mês Vigente (" + compVig + ")";
+      badgeEl.style.color = ehVigente ? "#6ee7b7" : "#a5b4fc";
+
+      const heroTag = document.getElementById("heroBadgeVigente");
+      heroTag.textContent = ehVigente ? "📍 Mês Vigente" : m.competencia;
+      heroTag.className = "badge " + (ehVigente ? "b-green" : "b-blue");
+
+      const elSaldo = document.getElementById("heroSaldo");
+      elSaldo.textContent = brl(m.saldo);
+      elSaldo.style.color = m.saldo >= 0 ? "#f8fafc" : "#fda4af";
+
+      document.getElementById("heroGanhos").textContent = brl(m.ganhos);
+      document.getElementById("heroFixos").textContent = brl(m.fixos);
+      document.getElementById("heroParcelas").textContent = brl(m.variaveis);
+
+      const anoProj = Number(STATE.anoProjecao) || ((Number(m.ano) || 2026) + 1);
+      const totalFuturo = STATE.fluxoMensal.filter(x => x.ano >= anoProj).reduce((s, x) => s + x.variaveis, 0);
+      const qtdComprasFuturo = STATE.parcelamentos.filter(p => p.anoFinal >= anoProj).length;
+      const faltaTotal = STATE.parcelamentos.reduce((s, p) => s + p.saldoRestante, 0);
+      const qtdAbertas = STATE.parcelamentos.filter(p => p.parcelasFaltam > 0).length;
+      const maxAno = STATE.parcelamentos.reduce((mx, p) => Math.max(mx, p.anoFinal), anoProj - 1);
+
+      const elLblProj = document.getElementById("kpiProjLbl");
+      if (elLblProj) elLblProj.textContent = "🟣 Contratado p/ " + anoProj + "+";
+      const elPillFut = document.getElementById("pillAnoFuturo");
+      if (elPillFut) elPillFut.textContent = "🟣 Vão p/ " + anoProj + "+";
+
+      document.getElementById("kpi2027Val").textContent = brl(totalFuturo);
+      document.getElementById("kpi2027Sub").textContent = qtdComprasFuturo + " compra(s) em " + anoProj + "+";
+      document.getElementById("kpiFaltaVal").textContent = brl(faltaTotal);
+      document.getElementById("kpiFaltaSub").textContent = qtdAbertas > 0 ? qtdAbertas + " compra(s) em andamento" : "Nenhuma pendência";
+      document.getElementById("badgeAnoMax").textContent = "Vai até " + maxAno;
+
+      // Gráfico Escada dinâmico centrado em torno do mês selecionado
+      const iniGraf = Math.max(0, Math.min(Math.max(0, STATE.fluxoMensal.length - 15), Math.max(0, mesIdxSelecionado - 4)));
+      const serie = STATE.fluxoMensal.slice(iniGraf, iniGraf + 15);
+      if (chartMob) chartMob.destroy();
+      const ctx = document.getElementById("chartMobile").getContext("2d");
+      chartMob = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: serie.map(x => x.competencia.slice(0, 3) + "/" + String(x.ano).slice(2)),
+          datasets: [{
+            label: "Parcelas (R$)",
+            data: serie.map(x => x.variaveis),
+            backgroundColor: serie.map(x =>
+              x.competencia === m.competencia ? "#34d399" : (x.ano >= anoProj ? "#a855f7" : "#6366f1")
+            ),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.08)" } }
+          }
+        }
+      });
+
+      // Wallet Cartões 100% dinâmico conforme a planilha conectada (Marcos ou Larissa)
+      const porCartaoMes = {};
+      const abertoPorCartao = {};
+      STATE.parcelas.forEach(p => {
+        if (p.competencia === m.competencia) {
+          porCartaoMes[p.cartao] = (porCartaoMes[p.cartao] || 0) + p.minhaParte;
+        }
+        if (p.status !== "Paga") {
+          abertoPorCartao[p.cartao] = (abertoPorCartao[p.cartao] || 0) + (p.valorCartao || p.minhaParte || 0);
+        }
+      });
+
+      const cfgAtual = lerConfig();
+      const cartoesBase = (STATE.cartoes && STATE.cartoes.length)
+        ? STATE.cartoes
+        : (cfgAtual.url ? [
+            { cartao: "C6 Bank", limite: 10000, vencimento: "Dia 10" },
+            { cartao: "Itaú", limite: 6000, vencimento: "Dia 05" },
+            { cartao: "Nubank", limite: 6000, vencimento: "Dia 05" }
+          ] : []);
+
+      function temaWalletCartao(nome) {
+        const nm = String(nome || "").toLowerCase();
+        if (nm.includes("c6")) {
+          return { ico: "⚫", bg: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)", corVenc: "#94a3b8", corLivre: "#34d399", limPadrao: 10000 };
+        }
+        if (nm.includes("santander")) {
+          return { ico: "🔴", bg: "linear-gradient(135deg, #b91c1c 0%, #450a0a 100%)", corVenc: "#fecaca", corLivre: "#fca5a5", limPadrao: 6000 };
+        }
+        if (nm.includes("ita")) {
+          return { ico: "🟠", bg: "linear-gradient(135deg, #9a3412 0%, #431407 100%)", corVenc: "#fed7aa", corLivre: "#fde68a", limPadrao: 6000 };
+        }
+        if (nm.includes("nu")) {
+          return { ico: "🟣", bg: "linear-gradient(135deg, #6b21a8 0%, #3b0764 100%)", corVenc: "#e9d5ff", corLivre: "#d8b4fe", limPadrao: 6000 };
+        }
+        if (nm.includes("inter")) {
+          return { ico: "🟠", bg: "linear-gradient(135deg, #ea580c 0%, #7c2d12 100%)", corVenc: "#ffedd5", corLivre: "#fed7aa", limPadrao: 6000 };
+        }
+        if (nm.includes("bradesco")) {
+          return { ico: "🔴", bg: "linear-gradient(135deg, #be123c 0%, #4c0519 100%)", corVenc: "#ffe4e6", corLivre: "#fda4af", limPadrao: 6000 };
+        }
+        return { ico: "💳", bg: "linear-gradient(135deg, #1d4ed8 0%, #1e1b4b 100%)", corVenc: "#bfdbfe", corLivre: "#7dd3fc", limPadrao: 5000 };
+      }
+
+      document.getElementById("listaCartoesResumo").innerHTML = cartoesBase.length === 0
+        ? `<div class="card" style="grid-column:1 / -1; width:100%; margin:0; text-align:center; color:var(--muted); font-size:12.5px; padding:18px 14px;">🔗 Conecte a URL da sua planilha e seu PIN na aba <strong>⚙️ Ajustes</strong> para carregar seus cartões e faturas.</div>`
+        : cartoesBase.map(c => {
+        const fatMes = porCartaoMes[c.cartao] || 0;
+        const t = temaWalletCartao(c.cartao);
+        const lim = Number(c.limite) || t.limPadrao;
+        const emAb = (c.emAberto !== undefined && c.emAberto !== null) ? Number(c.emAberto) : (abertoPorCartao[c.cartao] || 0);
+        const livre = (c.disponivel !== undefined && c.disponivel !== null && Number(c.limite) > 0)
+          ? Number(c.disponivel)
+          : Math.max(0, lim - emAb);
+
+        return `
+          <div class="credit-card-ui" style="background:${t.bg};">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; font-size:11.5px; font-weight:800;">
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.ico} ${c.cartao}</span>
+              <span style="color:${t.corVenc}; font-size:10.5px; font-weight:700; flex-shrink:0;">${c.vencimento || ""}</span>
+            </div>
+            <div style="font-size:18px; font-weight:800; margin:8px 0 3px 0; font-variant-numeric:tabular-nums;">
+              ${brl(fatMes)}
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; font-weight:600; color:${t.corLivre}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              <span>Livre: ${brl(livre)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ===================== RENDER TAB 2: FATURA / MÊS =====================
+    function filtrarTipoFatura(tipo, btn) {
+      filtroFaturaTipo = tipo;
+      btn.parentElement.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderFaturaMes();
+    }
+
+    function renderFaturaMes() {
+      const m = STATE.fluxoMensal[mesIdxSelecionado] || STATE.fluxoMensal[0];
+      document.getElementById("lblMesFatura").textContent = m.competencia;
+
+      const parcs = STATE.parcelas.filter(p => p.competencia === m.competencia);
+      const fixas = (STATE.despesasFixas || []).filter(f => f.competencia === m.competencia);
+      const ganhos = (STATE.ganhosLista || []).filter(g => g.competencia === m.competencia);
+
+      const pendentes = parcs.filter(p => p.status !== "Paga").reduce((s, p) => s + p.minhaParte, 0)
+                      + fixas.filter(f => f.status !== "Paga").reduce((s, f) => s + f.valor, 0);
+      document.getElementById("lblResumoFatura").textContent =
+        pendentes > 0 ? `Falta pagar ${brl(pendentes)} neste mês` : "✅ Nenhuma pendência em aberto neste mês";
+
+      let html = "";
+
+      if (filtroFaturaTipo === "TODOS" || filtroFaturaTipo === "PARCELAS") {
+        parcs.forEach(p => {
+          const isPaid = p.status === "Paga";
+          html += `
+            <div class="item-row">
+              <div class="item-left">
+                <div class="item-title">${p.descricao}</div>
+                <div class="item-meta">
+                  <span class="badge b-blue">${p.parcelaFmt}</span>
+                  <span>${p.cartao}</span>
+                  <span>• ${p.faltamApos === 0 ? "Última!" : "Faltam " + p.faltamApos}</span>
+                  ${p.anoFinal >= 2028 ? `<span class="badge b-purple">Até ${p.anoFinal}</span>` : ""}
+                </div>
+              </div>
+              <div class="item-right">
+                <div class="item-val">${brl(p.minhaParte)}</div>
+                <button class="status-tap ${isPaid ? 'st-paid' : 'st-open'}"
+                  onclick="alternarItemMobile('Lancamentos_Parcelas', ${p.rowIndex || 0}, '${isPaid ? 'A pagar' : 'Paga'}')">
+                  ${isPaid ? "✅ Paga" : "⏳ A pagar"}
+                </button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      if (filtroFaturaTipo === "TODOS" || filtroFaturaTipo === "FIXOS") {
+        fixas.forEach(f => {
+          const isPaid = f.status === "Paga";
+          html += `
+            <div class="item-row">
+              <div class="item-left">
+                <div class="item-title">📌 ${f.descricao}</div>
+                <div class="item-meta"><span>Fixa • Dia ${f.diaVencimento}</span> • <span>${f.forma}</span></div>
+              </div>
+              <div class="item-right">
+                <div class="item-val">${brl(f.valor)}</div>
+                <button class="status-tap ${isPaid ? 'st-paid' : 'st-open'}"
+                  onclick="alternarItemMobile('Despesas_Fixas', ${f.rowIndex || 0}, '${isPaid ? 'A pagar' : 'Paga'}')">
+                  ${isPaid ? "✅ Paga" : "⏳ A pagar"}
+                </button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      if (filtroFaturaTipo === "TODOS" || filtroFaturaTipo === "GANHOS") {
+        ganhos.forEach(g => {
+          const isRec = g.status === "Recebido";
+          html += `
+            <div class="item-row">
+              <div class="item-left">
+                <div class="item-title">💰 ${g.descricao}</div>
+                <div class="item-meta"><span>Ganho • Dia ${g.diaRecebimento}</span></div>
+              </div>
+              <div class="item-right">
+                <div class="item-val" style="color:#34d399">+ ${brl(g.valor)}</div>
+                <button class="status-tap ${isRec ? 'st-paid' : 'st-open'}"
+                  onclick="alternarItemMobile('Ganhos', ${g.rowIndex || 0}, '${isRec ? 'Previsto' : 'Recebido'}')">
+                  ${isRec ? "✅ Recebido" : "⏳ Previsto"}
+                </button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      document.getElementById("listaItensMes").innerHTML = html ||
+        `<div style="text-align:center; padding:26px 10px; color:var(--muted);">Nenhum lançamento ativo em ${m.competencia}.<br><span style="font-size:11.5px;">Toque em <strong>＋ Lançar</strong> abaixo para adicionar uma nova fatura!</span></div>`;
+    }
+
+    async function alternarItemMobile(aba, rowIndex, novoStatus) {
+      const cfg = lerConfig();
+      if (aba === "Lancamentos_Parcelas") {
+        const it = STATE.parcelas.find(x => x.rowIndex === rowIndex);
+        if (it) it.status = novoStatus;
+      } else if (aba === "Despesas_Fixas") {
+        const it = (STATE.despesasFixas || []).find(x => x.rowIndex === rowIndex);
+        if (it) it.status = novoStatus;
+      } else if (aba === "Ganhos") {
+        const it = (STATE.ganhosLista || []).find(x => x.rowIndex === rowIndex);
+        if (it) it.status = novoStatus;
+      }
+      recalcularLocalmente();
+
+      if (!cfg.url) {
+        toast(`✅ Marcado como '${novoStatus}' (Modo Local)`);
+        return;
+      }
+      try {
+        const res = await chamarApi("alternarStatusItem", { aba, rowIndex, novoStatus });
+        aplicarEstado(res.dados, true, false);
+        toast(`✅ Atualizado na planilha: ${novoStatus}`);
+      } catch (err) {
+        toast("❌ Falha ao sincronizar: " + err.message);
+      }
+    }
+
+    async function quitarMesInteiro() {
+      const m = STATE.fluxoMensal[mesIdxSelecionado];
+      if (!m) return;
+      const cfg = lerConfig();
+      STATE.parcelas.forEach(p => { if (p.competencia === m.competencia) p.status = "Paga"; });
+      (STATE.despesasFixas || []).forEach(f => { if (f.competencia === m.competencia) f.status = "Paga"; });
+      recalcularLocalmente();
+
+      if (!cfg.url) {
+        toast(`✅ ${m.competencia} quitado localmente!`);
+        return;
+      }
+      toast(`⏳ Quitando ${m.competencia} no Google Sheets...`);
+      try {
+        const res = await chamarApi("quitarCompetencia", { competencia: m.competencia, novoStatus: "Paga" });
+        aplicarEstado(res.dados, true, false);
+        toast(`✅ ${m.competencia} marcado como Pago na planilha!`);
+      } catch (err) {
+        toast("❌ Erro: " + err.message);
+      }
+    }
+
+    // ===================== RENDER TAB 3: LANÇAMENTOS (VALOR TOTAL + BOTÕES) =====================
+    function mudarTipoLancamento(tipo, btn) {
+      document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("form-compra").style.display = tipo === "compra" ? "block" : "none";
+      document.getElementById("form-fixa").style.display = tipo === "fixa" ? "block" : "none";
+      document.getElementById("form-ganho").style.display = tipo === "ganho" ? "block" : "none";
+    }
+
+    function escolherBotaoParcelaMobile(n) {
+      document.getElementById("f_tot").value = String(n);
+      document.getElementById("f_tot_extra").value = "";
+      renderBotoesEPreviewMobile();
+    }
+
+    function escolherParcelaExtraMobile(val) {
+      const n = parseInt(val || "0", 10);
+      document.getElementById("f_tot").value = n >= 1 ? String(n) : "";
+      renderBotoesEPreviewMobile();
+    }
+
+    function resetarSeletorParcelasMobile() {
+      document.getElementById("f_tot").value = "";
+      document.getElementById("f_tot_extra").value = "";
+      renderBotoesEPreviewMobile();
+    }
+
+    function renderBotoesEPreviewMobile() {
+      const vt = parseFloat(document.getElementById("f_vt").value || 0);
+      const vmtRaw = document.getElementById("f_vmt").value;
+      const vmt = vmtRaw !== "" ? parseFloat(vmtRaw) : vt;
+      const totSel = parseInt(document.getElementById("f_tot").value || "0", 10);
+
+      // Renderiza os 12 botões diretos (1x a 12x) com o cálculo ao vivo em cada botão!
+      let htmlBtns = "";
+      for (let n = 1; n <= 12; n++) {
+        const sub = vmt > 0
+          ? brl(Math.round((vmt / n) * 100) / 100)
+          : (n === 1 ? "À vista" : n + " parc.");
+        htmlBtns += `
+          <button type="button" class="parc-tile ${totSel === n ? 'active' : ''}" onclick="escolherBotaoParcelaMobile(${n})">
+            <strong>${n}x</strong>
+            <span>${sub}</span>
+          </button>
+        `;
+      }
+      document.getElementById("gridBotoesParcelasMobile").innerHTML = htmlBtns;
+
+      if (!totSel || totSel < 1) {
+        document.getElementById("f_preview").innerHTML = vt > 0
+          ? `💡 Valor Total: <strong>${brl(vt)}</strong> — <strong>toque em um botão de parcela acima (1x a 12x)</strong> para ver o cálculo automático de cada parcela!`
+          : `<span style="color:#cbd5e1">👆 Digite o que comprou e o <strong>Valor Total</strong>, depois toque no botão da <strong>quantidade de parcelas (1x a 12x)</strong>.</span>`;
+        return;
+      }
+
+      const vpCartao = Math.round((vt / totSel) * 100) / 100;
+      const vpMinha = Math.round((vmt / totSel) * 100) / 100;
+      const fat = document.getElementById("f_fatura").value || obterCompetenciaVigente();
+      const idxIni = compToIdx(fat);
+      const idxFim = idxIni + (totSel - 1);
+      const fatFim = idxToComp(idxFim);
+      const anoFim = Math.floor(idxFim / 12);
+
+      document.getElementById("f_preview").innerHTML = `
+        <div style="font-size:17px; font-weight:800; color:#34d399; margin-bottom:4px;">
+          💳 ${totSel}x de ${brl(vpMinha)} cada parcela
+        </div>
+        • Cálculo: Valor Total <strong>${brl(vmt)}</strong> ÷ <strong>${totSel}</strong> = <strong>${brl(vpMinha)}/mês</strong>
+        ${vmtRaw !== "" && vmt !== vt ? `<br>• No cartão: ${totSel}x de ${brl(vpCartao)} (Total ${brl(vt)})` : ""}<br>
+        • Faturas: <strong>${fat}</strong> → <strong>${fatFim}</strong>
+        <span class="badge ${anoFim >= 2028 ? 'b-purple' : 'b-blue'}" style="margin-left:4px;">Até ${anoFim}</span>
+      `;
+    }
+
+    async function salvarNovaCompraMobile() {
+      const desc = document.getElementById("f_desc").value.trim();
+      const vt = parseFloat(document.getElementById("f_vt").value || 0);
+      const totRaw = document.getElementById("f_tot").value;
+      if (!desc) { toast("⚠️ Digite o que você comprou."); document.getElementById("f_desc").focus(); return; }
+      if (!vt || vt <= 0) { toast("⚠️ Informe o Valor Total da compra."); document.getElementById("f_vt").focus(); return; }
+      if (!totRaw) {
+        toast("👆 Toque em um dos botões de parcelas (1x a 12x)!");
+        return;
+      }
+
+      let catEscolhida = document.getElementById("f_cat").value;
+      if (catEscolhida === "__OUTRO__") {
+        catEscolhida = document.getElementById("f_cat_outro").value.trim();
+        if (!catEscolhida) {
+          toast("⚠️ Digite qual categoria atrelar a esta compra.");
+          document.getElementById("f_cat_outro").focus();
+          return;
+        }
+        salvarCategoriaCustomLocal(catEscolhida);
+      }
+
+      const tot = parseInt(totRaw, 10);
+      const vmtRaw = document.getElementById("f_vmt").value;
+      const vmt = vmtRaw !== "" ? parseFloat(vmtRaw) : vt;
+      const vpCartao = Math.round((vt / tot) * 100) / 100;
+      const vpMinha = Math.round((vmt / tot) * 100) / 100;
+
+      const payload = {
+        descricao: desc,
+        categoria: catEscolhida,
+        dataCompra: document.getElementById("f_data").value || new Date().toLocaleDateString("pt-BR"),
+        formaPagamento: "Cartão de Crédito",
+        cartao: document.getElementById("f_cartao").value,
+        valorTotalCartao: vt,
+        minhaParteTotal: vmtRaw !== "" ? vmt : "",
+        valorParcelaCartao: vpCartao,
+        minhaParteParcela: vmtRaw !== "" ? vpMinha : "",
+        totalParcelas: tot,
+        parcelaInicial: 1,
+        primeiraFatura: document.getElementById("f_fatura").value,
+        statusInicial: document.getElementById("f_status").value
+      };
+
+      const cfg = lerConfig();
+      const btn = document.getElementById("btnSalvarCompra");
+      btn.disabled = true;
+
+      if (!cfg.url) {
+        simularNovaCompraLocal(payload);
+        btn.disabled = false;
+        document.getElementById("f_desc").value = "";
+        document.getElementById("f_vt").value = "";
+        document.getElementById("f_vmt").value = "";
+        document.getElementById("f_cat_outro").value = "";
+        popularSelectsFormularios(catEscolhida, false);
+        resetarSeletorParcelasMobile();
+        toast(`✅ ${tot}x de ${brl(vpMinha)} adicionadas!`);
+        abrirTab("parcelas");
+        return;
+      }
+
+      toast(`⏳ Gravando ${tot}x de ${brl(vpMinha)} na planilha...`);
+      try {
+        const res = await chamarApi("novaCompra", payload);
+        aplicarEstado(res.dados, true, false);
+        document.getElementById("f_desc").value = "";
+        document.getElementById("f_vt").value = "";
+        document.getElementById("f_vmt").value = "";
+        document.getElementById("f_cat_outro").value = "";
+        popularSelectsFormularios(catEscolhida, false);
+        resetarSeletorParcelasMobile();
+        toast(`✅ Salvo! ${tot}x de ${brl(vpMinha)} até ${res.resultado.ultimaFatura}.`);
+        abrirTab("parcelas");
+      } catch (err) {
+        toast("❌ Erro: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function salvarFixaMobile() {
+      const desc = document.getElementById("fx_desc").value.trim();
+      const val = parseFloat(document.getElementById("fx_val").value || 0);
+      if (!desc || !val) { toast("⚠️ Preencha descrição e valor."); return; }
+
+      let catFixa = document.getElementById("fx_cat").value;
+      if (catFixa === "__OUTRO__") {
+        catFixa = document.getElementById("fx_cat_outro").value.trim();
+        if (!catFixa) {
+          toast("⚠️ Digite qual categoria atrelar a esta conta fixa.");
+          document.getElementById("fx_cat_outro").focus();
+          return;
+        }
+        salvarCategoriaCustomLocal(catFixa);
+      }
+
+      const payload = {
+        descricao: desc,
+        valor: val,
+        diaVencimento: document.getElementById("fx_dia").value,
+        categoria: catFixa,
+        formaPagamento: document.getElementById("fx_forma").value,
+        competencia: document.getElementById("fx_comp").value,
+        recorrenteAteDezembro: document.getElementById("fx_rec").value === "1",
+        status: "A pagar"
+      };
+      const cfg = lerConfig();
+      if (!cfg.url) { toast("⚠️ Conecte a URL da API na aba Ajustes primeiro."); abrirTab("ajustes"); return; }
+      const btn = document.getElementById("btnSalvarFixa");
+      btn.disabled = true;
+      toast("⏳ Salvando despesa fixa...");
+      try {
+        const res = await chamarApi("novaDespesaFixa", payload);
+        aplicarEstado(res.dados, true, false);
+        document.getElementById("fx_desc").value = "";
+        document.getElementById("fx_val").value = "";
+        document.getElementById("fx_cat_outro").value = "";
+        popularSelectsFormularios(catFixa, false);
+        toast(`✅ ${res.resultado.linhasCriadas} mês(es) lançado(s)!`);
+        abrirTab("fatura");
+      } catch (err) {
+        toast("❌ Erro: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function salvarGanhoMobile() {
+      const desc = document.getElementById("gn_desc").value.trim();
+      const val = parseFloat(document.getElementById("gn_val").value || 0);
+      if (!desc || !val) { toast("⚠️ Preencha descrição e valor."); return; }
+      const payload = {
+        descricao: desc,
+        valor: val,
+        diaRecebimento: document.getElementById("gn_dia").value,
+        competencia: document.getElementById("gn_comp").value,
+        recorrenteAteDezembro: document.getElementById("gn_rec").value === "1",
+        status: "Previsto"
+      };
+      const cfg = lerConfig();
+      if (!cfg.url) { toast("⚠️ Conecte a URL da API na aba Ajustes primeiro."); abrirTab("ajustes"); return; }
+      const btn = document.getElementById("btnSalvarGanho");
+      btn.disabled = true;
+      toast("⏳ Salvando ganho...");
+      try {
+        const res = await chamarApi("novoGanho", payload);
+        aplicarEstado(res.dados, true, false);
+        document.getElementById("gn_desc").value = "";
+        document.getElementById("gn_val").value = "";
+        toast(`✅ Ganho registrado na planilha!`);
+        abrirTab("resumo");
+      } catch (err) {
+        toast("❌ Erro: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ===================== RENDER TAB 4: PARCELAS & CONSOLIDADO 2026 =====================
+    function filtrarParcelamentos(sit, btn) {
+      filtroParcSit = sit;
+      document.querySelectorAll("#pillsParcelas .pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderParcelamentosMobile();
+    }
+
+    function abrirConsolidado2026Direto() {
+      abrirTab("parcelas");
+      const btn26 = document.querySelector('#pillsParcelas .pill[data-sit="RETRO2026"]');
+      filtrarParcelamentos("RETRO2026", btn26);
+    }
+
+    function renderParcelamentosMobile() {
+      const q = document.getElementById("buscaCompraMobile").value.trim().toLowerCase();
+      const cont = document.getElementById("listaParcelamentosMobile");
+
+      // VISÃO COMPLETA DO CONSOLIDADO DO CONTROLE FINANCEIRO 2026 CONFORME ESTÁ HOJE!
+      if (filtroParcSit === "RETRO2026") {
+        const retro = STATE.retroativo2026 || { resumoMensal: [], compras: [] };
+        const totG26 = retro.resumoMensal.reduce((s, x) => s + x.ganhos, 0);
+        const totF26 = retro.resumoMensal.reduce((s, x) => s + x.fixos, 0);
+        const totCompras26 = retro.resumoMensal.reduce((s, x) => s + x.variaveis, 0);
+        const totFat26 = retro.resumoMensal.reduce((s, x) => s + (x.faturaCartoes || 0), 0);
+        const totSaldo26 = retro.resumoMensal.reduce((s, x) => s + x.saldo, 0);
+        const compVig = obterCompetenciaVigente();
+
+        const arq = retro.compras.filter(c =>
+          !q || c.descricao.toLowerCase().includes(q) || c.cartao.toLowerCase().includes(q) || c.categoria.toLowerCase().includes(q)
+        );
+
+        const linhasMes26 = retro.resumoMensal.map(m => {
+          const isVig = m.competencia === compVig;
+          return `
+            <tr style="${isVig ? 'background:rgba(16,185,129,0.14); font-weight:700;' : ''}">
+              <td style="white-space:nowrap;">${m.competencia.slice(0,3)}/26 ${isVig ? '📍' : ''}</td>
+              <td class="r" style="color:#34d399">${brl(m.ganhos)}</td>
+              <td class="r" style="color:#fbbf24">${brl(m.fixos)}</td>
+              <td class="r" style="color:#a5b4fc">${brl(m.variaveis)}</td>
+              <td class="r" style="color:${m.saldo >= 0 ? '#4ade80' : '#fda4af'}">${brl(m.saldo)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        let headerCons26 = `
+          <div class="cons26-card" style="margin-bottom:12px;">
+            <div style="font-size:14px; font-weight:800; color:#f8fafc;">📊 Consolidado Controle Financeiro 2026</div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Fechamento oficial de Janeiro a Dezembro de 2026</div>
+            <div class="cons26-grid">
+              <div class="c26-box"><span>💰 Ganhos 2026</span><strong style="color:#34d399">${brl(totG26)}</strong></div>
+              <div class="c26-box"><span>📌 Fixos 2026</span><strong style="color:#fbbf24">${brl(totF26)}</strong></div>
+              <div class="c26-box"><span>💳 Parcelas (Minha Parte)</span><strong style="color:#a5b4fc">${brl(totCompras26)}</strong></div>
+              <div class="c26-box"><span>🧾 Fatura Cartões</span><strong style="color:#e2e8f0">${brl(totFat26)}</strong></div>
+            </div>
+            <div style="background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); border-radius:11px; padding:9px 12px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12px; font-weight:700; color:#a7f3d0;">🏦 Saldo Acumulado 2026</span>
+              <strong style="font-size:16px; color:#34d399;">${brl(totSaldo26)}</strong>
+            </div>
+          </div>
+
+          <div class="card" style="padding:13px; margin-bottom:12px;">
+            <div style="font-size:13px; font-weight:800; margin-bottom:9px;">📅 Mês a Mês — Ano 2026 Completo</div>
+            <div class="mob-table-wrap">
+              <table class="mob-table">
+                <thead>
+                  <tr><th>Mês</th><th class="r">Ganhos</th><th class="r">Fixos</th><th class="r">Parcelas</th><th class="r">Saldo</th></tr>
+                </thead>
+                <tbody>
+                  ${linhasMes26}
+                  <tr style="background:rgba(99,102,241,0.18); font-weight:800;">
+                    <td>TOTAL</td>
+                    <td class="r" style="color:#34d399">${brl(totG26)}</td>
+                    <td class="r" style="color:#fbbf24">${brl(totF26)}</td>
+                    <td class="r" style="color:#a5b4fc">${brl(totCompras26)}</td>
+                    <td class="r" style="color:#4ade80">${brl(totSaldo26)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="font-size:12.5px; font-weight:800; color:#cbd5e1; margin:12px 2px 8px 2px;">
+            🛍️ Compras de 2026 (${arq.length} itens consolidados)
+          </div>
+        `;
+
+        cont.innerHTML = headerCons26 + arq.map(c => `
+          <div class="card" style="margin-bottom:10px; padding:13px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div style="font-weight:700; font-size:14px;">${c.descricao}</div>
+                <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                  ${c.id} • ${c.cartao} • ${c.categoria} • ${c.dataCompra || ""}
+                </div>
+              </div>
+              <span class="badge b-green">✅ ${c.parcelasQuitadasFmt}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:8px; border-top:1px solid rgba(148,163,184,0.1); font-size:11.5px; color:var(--muted);">
+              <span>📅 ${c.primeiraFatura} → ${c.ultimaFatura}</span>
+              <span>Parcela: <strong style="color:#cbd5e1">${brl(c.minhaParteParcela)}</strong> • Total 2026: <strong style="color:#34d399">${brl(c.totalPago2026)}</strong></span>
+            </div>
+          </div>
+        `).join("");
+        return;
+      }
+
+      const anoProjFiltro = Number(STATE.anoProjecao) || 2028;
+      const lista = STATE.parcelamentos.filter(p => {
+        if (filtroParcSit === "ABERTAS" && p.parcelasFaltam <= 0) return false;
+        if ((filtroParcSit === "FUTURO" || filtroParcSit === "2028") && p.anoFinal < anoProjFiltro) return false;
+        if (filtroParcSit === "QUITADAS" && p.parcelasFaltam > 0) return false;
+        if (q && !p.descricao.toLowerCase().includes(q) && !p.cartao.toLowerCase().includes(q) && !p.categoria.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (lista.length === 0) {
+        cont.innerHTML = `
+          <div class="card" style="text-align:center; color:var(--muted); padding:26px 16px; line-height:1.6;">
+            ✨ <strong>Nenhuma compra ativa neste filtro.</strong><br>
+            Toque em <strong>＋ Lançar</strong> abaixo para adicionar uma nova fatura com cálculo automático por botões, ou toque em <strong>📊 Consolidado 2026</strong> acima para ver todo o fechamento de 2026.
+          </div>`;
+        return;
+      }
+
+      cont.innerHTML = lista.map(p => {
+        const pct = Math.min(100, Math.round((p.parcelasPagas / Math.max(1, p.totalParcelas)) * 100));
+        const valTotal = p.minhaParteParcela * p.totalParcelas;
+        return `
+          <div class="card" style="margin-bottom:11px; padding:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div style="font-weight:800; font-size:14.5px;">${p.descricao}</div>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">
+                  ${p.cartao} • ${p.categoria} • Total ${brl(valTotal)}
+                </div>
+              </div>
+              <span class="badge ${p.anoFinal >= 2028 ? 'b-purple' : 'b-blue'}">
+                ${p.anoFinal >= 2028 ? "🟣 Até " + p.anoFinal : "Até " + p.anoFinal}
+              </span>
+            </div>
+
+            <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:9px; font-size:12px;">
+              <div>
+                <span class="badge ${p.parcelasFaltam === 0 ? 'b-green' : 'b-amber'}">
+                  ${p.parcelasFaltam === 0 ? "✅ Quitada" : "Faltam " + p.parcelasFaltam + " de " + p.totalParcelas}
+                </span>
+                <span style="color:var(--muted); margin-left:6px;">${p.parcelaAtualTexto}</span>
+              </div>
+              <div style="font-weight:800; font-size:13.5px;">
+                ${brl(p.minhaParteParcela)}<span style="font-size:11px; color:var(--muted); font-weight:500">/mês</span>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:8px; border-top:1px solid rgba(148,163,184,0.1); font-size:11.5px; color:var(--muted);">
+              <span>📅 ${p.primeiraFatura} → <strong style="color:#e2e8f0">${p.ultimaFatura}</strong></span>
+              <span>Falta: <strong style="color:${p.saldoRestante > 0 ? '#fbbf24' : '#34d399'}">${brl(p.saldoRestante)}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function acionarProjecao2027Mobile() {
+      const cfg = lerConfig();
+      if (!cfg.url) { toast("⚠️ Conecte a URL da API acima primeiro."); return; }
+      toast("⏳ Copiando modelo base de Assinaturas e Salário para 2027...");
+      try {
+        const res = await chamarApi("copiarBase2027");
+        aplicarEstado(res.dados, true, false);
+        toast("✅ Base copiada para os 12 meses de 2027!");
+      } catch (err) {
+        toast("❌ Erro: " + err.message);
+      }
+    }
+
+    // Helpers de recálculo local p/ resposta em 0ms
+    function simularNovaCompraLocal(payload) {
+      const vp = payload.valorParcelaCartao;
+      const vm = payload.minhaParteParcela !== "" ? parseFloat(payload.minhaParteParcela) : vp;
+      const sIdx = compToIdx(payload.primeiraFatura);
+      const eIdx = sIdx + (payload.totalParcelas - 1);
+      const id = "CMP-" + String(STATE.parcelamentos.length + 1).padStart(3, "0");
+      for (let p = 1; p <= payload.totalParcelas; p++) {
+        const cIdx = sIdx + (p - 1);
+        STATE.parcelas.push({
+          rowIndex: STATE.parcelas.length + 2, idCompra: id, descricao: payload.descricao,
+          competencia: idxToComp(cIdx), anoFatura: Math.floor(cIdx / 12), dataCompra: payload.dataCompra,
+          categoria: payload.categoria, forma: payload.formaPagamento, cartao: payload.cartao,
+          parcelaFmt: `${String(p).padStart(2,'0')}/${String(payload.totalParcelas).padStart(2,'0')}`,
+          parcelaNum: p, totalParcelas: payload.totalParcelas, faltamApos: payload.totalParcelas - p,
+          ultimaFatura: idxToComp(eIdx), anoFinal: Math.floor(eIdx / 12),
+          valorCartao: vp, minhaParte: vm, status: payload.statusInicial
+        });
+      }
+      STATE.parcelamentos.push({
+        id, descricao: payload.descricao, categoria: payload.categoria, dataCompra: payload.dataCompra,
+        forma: payload.formaPagamento, cartao: payload.cartao, totalParcelas: payload.totalParcelas,
+        parcelaAtualTexto: "", primeiraFatura: payload.primeiraFatura,
+        parcelasPagas: 0, parcelasFaltam: payload.totalParcelas, ultimaFatura: idxToComp(eIdx),
+        anoFinal: Math.floor(eIdx / 12), valorParcelaCartao: vp, minhaParteParcela: vm,
+        saldoRestante: payload.totalParcelas * vm, totalAnoBase: 0, totalAnoSeguinte: 0, situacao: ""
+      });
+      recalcularLocalmente();
+    }
+
+    function recalcularLocalmente() {
+      STATE.fluxoMensal.forEach(m => {
+        const ps = STATE.parcelas.filter(p => p.competencia === m.competencia);
+        const fx = (STATE.despesasFixas || []).filter(f => f.competencia === m.competencia);
+        const gn = (STATE.ganhosLista || []).filter(g => g.competencia === m.competencia);
+        m.variaveis = ps.reduce((s, p) => s + p.minhaParte, 0);
+        m.faturaCartoes = ps.reduce((s, p) => s + p.valorCartao, 0);
+        if (fx.length) m.fixos = fx.reduce((s, f) => s + f.valor, 0);
+        if (gn.length) m.ganhos = gn.reduce((s, g) => s + g.valor, 0);
+        m.qtdParcelas = ps.length;
+        m.saldo = m.ganhos - m.fixos - m.variaveis;
+      });
+      STATE.parcelamentos.forEach(pm => {
+        const ps = STATE.parcelas.filter(p => p.idCompra === pm.id);
+        const faltam = ps.filter(p => p.status === "A pagar").length;
+        pm.parcelasFaltam = faltam;
+        pm.parcelasPagas = pm.totalParcelas - faltam;
+        pm.saldoRestante = faltam * pm.minhaParteParcela;
+        pm.parcelaAtualTexto = faltam === 0
+          ? `Quitada (${pm.totalParcelas}/${pm.totalParcelas})`
+          : `Parcela ${String(pm.parcelasPagas + 1).padStart(2,'0')}/${String(pm.totalParcelas).padStart(2,'0')}`;
+      });
+      renderTudo();
+    }
+
+    // ===================== BOOTSTRAP (ABRE SEMPRE NO MÊS VIGENTE!) =====================
+    window.addEventListener("DOMContentLoaded", () => {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+      document.getElementById("f_data").value = new Date().toLocaleDateString("pt-BR");
+
+      const cfg = lerConfig();
+      document.getElementById("cfg_url").value = cfg.url;
+      // Nunca pré-preenche o campo PIN na aba Ajustes (mantém sempre o placeholder "Adicione seu PIN de segurança")
+      document.getElementById("cfg_pin").value = "";
+
+      // Inicia SEMPRE neutro na memória
+      aplicarEstado(criarEstadoNeutroInicial(), false, true);
+      irParaMesAtual();
+
+      // Se a sessão atual já foi autenticada nesta aba, sincroniza e libera; caso contrário, exige senha no Cofre!
+      if (cfg.url && cfg.pin) {
+        document.body.classList.remove("app-locked");
+        document.getElementById("vaultOverlay").classList.add("hidden");
+        sincronizarPlanilha(false, true);
+      } else {
+        configurarTelaCofre();
+      }
+    });
+  </script>
+</body>
+</html>
