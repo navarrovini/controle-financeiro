@@ -10,6 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Finanças">
   <meta name="theme-color" content="#090d16">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'none';">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
@@ -549,6 +551,56 @@
       color: #a5b4fc; font-size: 12px; font-weight: 700;
       cursor: pointer; text-decoration: underline;
     }
+
+    /* ===================== BOTÃO EDITAR & MODAL DE EDIÇÃO ESTILO iOS ===================== */
+    .edit-tap {
+      padding: 4px 9px; border-radius: 99px;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #c7d2fe; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: transform 0.1s;
+    }
+    .edit-tap:active { transform: scale(0.92); }
+    .item-actions {
+      display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 4px;
+    }
+    .edit-modal-backdrop {
+      position: fixed; inset: 0; z-index: 170;
+      background: rgba(5, 8, 15, 0.76);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 0;
+    }
+    .edit-modal-backdrop.open { display: flex; }
+    .edit-sheet {
+      width: 100%; max-width: 540px; max-height: 90vh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, #131b2e 0%, #0e1424 100%);
+      border-top: 1px solid rgba(129, 140, 248, 0.36);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(26px + env(safe-area-inset-bottom, 0px)) 18px;
+      box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.65);
+      animation: slideUpSheet 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideUpSheet {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .edit-sheet-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .edit-sheet-hdr h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .btn-close-sheet {
+      background: rgba(148, 163, 184, 0.16); border: none; color: #e2e8f0;
+      width: 32px; height: 32px; border-radius: 50%; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .btn-danger-outline {
+      width: 100%; margin-top: 10px; padding: 12px; border-radius: 13px;
+      background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #fda4af; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
   </style>
 </head>
 <body class="app-locked">
@@ -574,11 +626,28 @@
         <input type="password" id="vault_pin" autocomplete="off" placeholder="Digite sua senha ou PIN" onkeydown="if(event.key==='Enter') desbloquearCofre()">
       </div>
 
+      <div class="vault-err" id="vaultOk" style="background:rgba(16,185,129,0.16); border-color:rgba(16,185,129,0.45); color:#6ee7b7;"></div>
+
       <button class="btn-full" id="btnUnlockVault" onclick="desbloquearCofre()">🔓 Desbloquear Acesso</button>
 
-      <button type="button" class="vault-link-btn" id="btnToggleVaultUrl" onclick="alternarModoTrocaUrlCofre()">
-        Conectar outra planilha / Trocar URL
-      </button>
+      <div id="vaultAdminBox" style="display:none; margin-top:14px; padding:13px; border-radius:14px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.38); text-align:left;">
+        <label style="display:block; font-size:11px; font-weight:800; color:#fcd34d; text-transform:uppercase; margin-bottom:6px;">
+          🔑 Chave Mestre do Administrador (Exclusiva)
+        </label>
+        <input type="password" id="vault_master_key" autocomplete="off" placeholder="Digite sua Chave Mestre secreta" style="margin-bottom:9px;" onkeydown="if(event.key==='Enter') executarDesbloqueioMestre()">
+        <button type="button" class="btn-secondary" id="btnExecMaster" style="border-color:rgba(245,158,11,0.5); color:#fde68a; font-weight:800;" onclick="executarDesbloqueioMestre()">
+          ⚡ Remover Bloqueio de 30 Minutos Agora
+        </button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:4px; align-items:center; margin-top:6px;">
+        <button type="button" class="vault-link-btn" id="btnToggleVaultUrl" onclick="alternarModoTrocaUrlCofre()">
+          Conectar outra planilha / Trocar URL
+        </button>
+        <button type="button" class="vault-link-btn" id="btnToggleAdminUnblock" style="color:#fbbf24; margin-top:4px;" onclick="alternarPainelAdminCofre()">
+          🔑 Desbloqueio do Administrador
+        </button>
+      </div>
     </div>
   </div>
 
@@ -747,10 +816,7 @@
           <div class="field">
             <label>Cartão</label>
             <select id="f_cartao">
-              <option>C6 Bank</option>
-              <option>Itaú</option>
-              <option>Nubank</option>
-              <option>-</option>
+              <option value="-">-</option>
             </select>
           </div>
           <div class="field">
@@ -815,11 +881,6 @@
             <label>Forma / Cartão</label>
             <select id="fx_forma">
               <option>Dinheiro/PIX</option>
-              <option>Cartão de Crédito (C6 Bank)</option>
-              <option>Cartão de Crédito (Itaú)</option>
-              <option>Cartão de Crédito (Nubank)</option>
-              <option>Débito Automático (Santander)</option>
-              <option>Cartão de Crédito (Santander)</option>
             </select>
           </div>
         </div>
@@ -948,6 +1009,169 @@
     </section>
   </main>
 
+  <!-- MODAL DE EDIÇÃO COMPLETA (COMPRAS PARCELADAS, CONTAS FIXAS E GANHOS / SALÁRIO) -->
+  <div class="edit-modal-backdrop" id="editModalBackdrop" onclick="if(event.target===this) fecharModalEdicao()">
+    <div class="edit-sheet">
+      <div class="edit-sheet-hdr">
+        <h3 id="editModalTitle">✏️ Editar Lançamento</h3>
+        <button type="button" class="btn-close-sheet" onclick="fecharModalEdicao()">✕</button>
+      </div>
+
+      <!-- BLOCO 1: EDITAR COMPRA / PARCELAMENTO -->
+      <div id="editFormCompra" style="display:none;">
+        <input type="hidden" id="ed_c_id">
+        <div class="field">
+          <label>O que você comprou? *</label>
+          <input type="text" id="ed_c_desc">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Valor Total Cartão (R$) *</label>
+            <input type="number" id="ed_c_vt" inputmode="decimal" step="0.01" oninput="renderPreviewEdicaoCompra()">
+          </div>
+          <div class="field">
+            <label>Minha Parte Total (R$)</label>
+            <input type="number" id="ed_c_vmt" inputmode="decimal" step="0.01" oninput="renderPreviewEdicaoCompra()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Quantidade de Parcelas (Altere p/ mais ou p/ menos) *</label>
+          <input type="hidden" id="ed_c_tot" value="1">
+          <div class="parc-btn-grid" id="gridBotoesEdicaoCompra"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px;">
+            <span style="font-size:11.5px; color:var(--muted);">Mais de 12 parcelas?</span>
+            <input type="number" id="ed_c_tot_extra" inputmode="numeric" min="13" max="72" placeholder="Ex: 18x" style="width:105px; padding:8px 10px;" oninput="escolherParcelaEdicaoExtra(this.value)">
+          </div>
+        </div>
+
+        <div class="preview-card" id="ed_c_preview"></div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Cartão</label>
+            <select id="ed_c_cartao"></select>
+          </div>
+          <div class="field">
+            <label>Categoria *</label>
+            <select id="ed_c_cat" onchange="document.getElementById('wrapOutroEdCompra').classList.toggle('show', this.value==='__OUTRO__')"></select>
+          </div>
+        </div>
+        <div class="outro-box" id="wrapOutroEdCompra">
+          <label style="display:block; font-size:11px; font-weight:700; color:#c7d2fe; text-transform:uppercase; margin-bottom:6px;">Nova Categoria *</label>
+          <input type="text" id="ed_c_cat_outro" placeholder="Digite a nova categoria...">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>1ª Fatura (Início)</label>
+            <select id="ed_c_fatura" onchange="renderPreviewEdicaoCompra()"></select>
+          </div>
+          <div class="field">
+            <label>Data da Compra</label>
+            <input type="text" id="ed_c_data" placeholder="DD/MM/AAAA">
+          </div>
+        </div>
+        <button type="button" class="btn-full" id="btnSalvarEdCompra" onclick="salvarEdicaoCompra()">💾 Salvar Alterações da Compra</button>
+        <button type="button" class="btn-danger-outline" onclick="excluirLancamentoEmEdicao('compra')">🗑️ Excluir Compra e Todas as Parcelas</button>
+      </div>
+
+      <!-- BLOCO 2: EDITAR DESPESA / CONTA FIXA -->
+      <div id="editFormFixa" style="display:none;">
+        <input type="hidden" id="ed_fx_row">
+        <div class="field">
+          <label>Descrição da Conta Fixa *</label>
+          <input type="text" id="ed_fx_desc">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Valor Mensal (R$) *</label>
+            <input type="number" id="ed_fx_val" inputmode="decimal" step="0.01">
+          </div>
+          <div class="field">
+            <label>Dia Vencimento</label>
+            <input type="number" id="ed_fx_dia" inputmode="numeric" min="1" max="31">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Categoria *</label>
+            <select id="ed_fx_cat" onchange="document.getElementById('wrapOutroEdFixa').classList.toggle('show', this.value==='__OUTRO__')"></select>
+          </div>
+          <div class="field">
+            <label>Forma / Cartão</label>
+            <select id="ed_fx_forma"></select>
+          </div>
+        </div>
+        <div class="outro-box" id="wrapOutroEdFixa">
+          <label style="display:block; font-size:11px; font-weight:700; color:#c7d2fe; text-transform:uppercase; margin-bottom:6px;">Nova Categoria *</label>
+          <input type="text" id="ed_fx_cat_outro" placeholder="Digite a nova categoria...">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Mês desta Conta</label>
+            <select id="ed_fx_comp"></select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="ed_fx_status">
+              <option value="A pagar">A pagar</option>
+              <option value="Paga">Paga</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Onde aplicar esta alteração?</label>
+          <select id="ed_fx_escopo">
+            <option value="0">Apenas neste mês selecionado</option>
+            <option value="1">Em todos os meses deste ano com este nome</option>
+          </select>
+        </div>
+        <button type="button" class="btn-full" id="btnSalvarEdFixa" onclick="salvarEdicaoFixa()">💾 Salvar Alterações da Conta Fixa</button>
+        <button type="button" class="btn-danger-outline" onclick="excluirLancamentoEmEdicao('fixa')">🗑️ Excluir Conta Fixa</button>
+      </div>
+
+      <!-- BLOCO 3: EDITAR GANHO / SALÁRIO -->
+      <div id="editFormGanho" style="display:none;">
+        <input type="hidden" id="ed_gn_row">
+        <div class="field">
+          <label>Descrição do Ganho / Salário *</label>
+          <input type="text" id="ed_gn_desc">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Valor (R$) *</label>
+            <input type="number" id="ed_gn_val" inputmode="decimal" step="0.01">
+          </div>
+          <div class="field">
+            <label>Dia Recebimento</label>
+            <input type="number" id="ed_gn_dia" inputmode="numeric" min="1" max="31">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Mês deste Ganho</label>
+            <select id="ed_gn_comp"></select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="ed_gn_status">
+              <option value="Previsto">Previsto</option>
+              <option value="Recebido">Recebido</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Onde aplicar esta alteração?</label>
+          <select id="ed_gn_escopo">
+            <option value="0">Apenas neste mês selecionado</option>
+            <option value="1">Em todos os meses deste ano com este nome</option>
+          </select>
+        </div>
+        <button type="button" class="btn-full" id="btnSalvarEdGanho" onclick="salvarEdicaoGanho()">💾 Salvar Alterações do Ganho</button>
+        <button type="button" class="btn-danger-outline" onclick="excluirLancamentoEmEdicao('ganho')">🗑️ Excluir Ganho</button>
+      </div>
+    </div>
+  </div>
+
   <!-- BOTTOM FLOATING CAPSULE NAVIGATION BAR (OPÇÃO 3: EMOJIS ORIGINAIS + CÁPSULA ÍNDIGO/ROXA) -->
   <div class="tabbar-wrap">
     <nav class="tabbar" id="floatingTabbar" style="--active-tab-idx: 0;">
@@ -982,12 +1206,22 @@
 
   <script>
     const MESES_PT = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-    const LS_CFG = "fin2627_cfg_v2_url_only";
-    const SS_AUTH = "fin_vault_session_v1";
-    const LS_LOCKOUT = "fin_vault_lockout_v1";
-    const LS_CUSTOM_CATS = "fin_custom_cats_v1";
+    // Proteção Anti-Iframe / Anti-Clone (Frame-Busting)
+    if (window.top !== window.self) {
+      try { window.top.location = window.self.location; } catch (e) { document.documentElement.innerHTML = ""; }
+    }
 
-    let SESSION_PIN = "";
+    const LS_CFG = "fin2627_cfg_v2_url_only";
+    const SS_TOKEN = "fin_vault_tok_v16";
+    const LS_LOCKOUT = "fin_vault_lockout_v2";
+    const LS_CUSTOM_CATS = "fin_custom_cats_v1";
+    const APP_CLIENT_SIG = "FIN-VAULT-V16-SIGNED";
+    const AUTO_LOCK_MINIMIZADO_MS = 60 * 1000;      // 60s fora do app no iPhone = tranca sozinho!
+    const AUTO_LOCK_INATIVIDADE_MS = 30 * 60 * 1000; // 30 min sem tocar na tela = tranca sozinho!
+
+    let SESSION_TOKEN = "";
+    let __hiddenSinceTs = 0;
+    let __ultimoToqueTs = Date.now();
     let STATE = null;
     let mesIdxSelecionado = 0;
     let filtroFaturaTipo = "TODOS";
@@ -1068,14 +1302,21 @@
         orcamentos: [],
         cartoes: [],
         retroativo2026: { resumoMensal: [], compras: [] },
-        categoriasDisponiveis: ["Casa","Mercado","Dom","Lazer","Assinatura","Restaurante","Farmácia e Saúde","Pessoal","Presente","Uber","Ifood","Outro"],
-        cartoesDisponiveis: ["C6 Bank","Nubank","Santander","Itaú","Outro / Sem Cartão"],
+        categoriasDisponiveis: [],
+        cartoesDisponiveis: [],
+        formasDisponiveis: ["Dinheiro/PIX"],
         competenciasDisponiveis: fluxo.map(x => x.competencia)
       };
     }
 
+    async function sha256HexBrowser(texto) {
+      const msgUint8 = new TextEncoder().encode(String(texto || ""));
+      const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
     function lerConfig() {
-      // Migra URL caso o usuário já tivesse configurado na versão v1 e apaga qualquer PIN antigo salvo em disco
       try {
         const legado = JSON.parse(localStorage.getItem("fin2627_cfg_v1") || "null");
         if (legado && legado.url) {
@@ -1083,22 +1324,53 @@
         }
         localStorage.removeItem("fin2627_cfg_v1");
         localStorage.removeItem("fin2728_data_cache_v4");
+        sessionStorage.removeItem("fin_vault_session_v1");
       } catch (e) {}
 
       let saved = {};
       try { saved = JSON.parse(localStorage.getItem(LS_CFG) || "{}"); } catch (e) {}
-      let memPin = SESSION_PIN;
-      if (!memPin) {
-        try { memPin = sessionStorage.getItem(SS_AUTH) || ""; } catch (e) {}
-        if (memPin) SESSION_PIN = memPin;
+      let tok = SESSION_TOKEN;
+      if (!tok) {
+        try { tok = sessionStorage.getItem(SS_TOKEN) || ""; } catch (e) {}
+        if (tok) SESSION_TOKEN = tok;
       }
-      return { url: saved.url || "", pin: memPin || "" };
+      return { url: saved.url || "", token: tok || "" };
     }
 
-    // ===================== CONTROLE DO COFRE / TELA DE BLOQUEIO =====================
+    // ===================== AUTO-BLOQUEIO AO MINIMIZAR NO IPHONE (60s) & INATIVIDADE (30 MIN) =====================
+    function registrarAtividadeUsuario() {
+      __ultimoToqueTs = Date.now();
+    }
+    ["touchstart", "click", "keydown", "scroll"].forEach(ev => {
+      window.addEventListener(ev, registrarAtividadeUsuario, { passive: true });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        __hiddenSinceTs = Date.now();
+      } else {
+        if (__hiddenSinceTs > 0 && (Date.now() - __hiddenSinceTs) >= AUTO_LOCK_MINIMIZADO_MS) {
+          if (!document.body.classList.contains("app-locked")) {
+            bloquearAplicativoAgora("🔒 Cofre trancado automaticamente após ficar em segundo plano.");
+          }
+        }
+        __hiddenSinceTs = 0;
+        __ultimoToqueTs = Date.now();
+      }
+    });
+
+    setInterval(() => {
+      if (!document.body.classList.contains("app-locked")) {
+        if ((Date.now() - __ultimoToqueTs) >= AUTO_LOCK_INATIVIDADE_MS) {
+          bloquearAplicativoAgora("⏳ Sessão de 30 minutos encerrada por inatividade.");
+        }
+      }
+    }, 15000);
+
+    // ===================== CONTROLE DO COFRE / TELA DE BLOQUEIO + CHAVE MESTRE =====================
     let __forcarMostrarUrlCofre = false;
 
-    function configurarTelaCofre() {
+    function configurarTelaCofre(mensagemInicial = "") {
       const cfg = lerConfig();
       const overlay = document.getElementById("vaultOverlay");
       const urlWrap = document.getElementById("vaultUrlWrap");
@@ -1108,8 +1380,11 @@
       const sub = document.getElementById("vaultSub");
       const btnTog = document.getElementById("btnToggleVaultUrl");
       const errBox = document.getElementById("vaultErr");
+      const okBox = document.getElementById("vaultOk");
 
-      errBox.style.display = "none";
+      errBox.style.display = mensagemInicial ? "block" : "none";
+      errBox.textContent = mensagemInicial || "";
+      if (okBox) okBox.style.display = "none";
       inpPin.value = "";
 
       const temUrl = Boolean(cfg.url);
@@ -1118,8 +1393,8 @@
       if (mostrarUrl) inpUrl.value = cfg.url || "";
 
       if (!temUrl) {
-        tit.textContent = "Cofre";
-        sub.textContent = "Cole uma única vez a URL /exec da sua planilha e informe sua senha / PIN para desbloquear.";
+        tit.textContent = "Conectar Cofre Financeiro";
+        sub.textContent = "Cole uma única vez a URL /exec da sua planilha Google e informe sua senha / PIN para desbloquear.";
         btnTog.style.display = "none";
       } else {
         tit.textContent = "Cofre Bloqueado";
@@ -1139,10 +1414,34 @@
       configurarTelaCofre();
     }
 
-    function exibirErroCofre(msg) {
+    function alternarPainelAdminCofre(forcarAbrir = null) {
+      const box = document.getElementById("vaultAdminBox");
+      const mostrar = forcarAbrir !== null ? forcarAbrir : (box.style.display === "none");
+      box.style.display = mostrar ? "block" : "none";
+      if (mostrar) {
+        document.getElementById("vault_master_key").value = "";
+        setTimeout(() => document.getElementById("vault_master_key").focus(), 60);
+      }
+    }
+
+    function exibirErroCofre(msg, abrirAdminSugestao = false) {
+      const okBox = document.getElementById("vaultOk");
+      if (okBox) okBox.style.display = "none";
       const errBox = document.getElementById("vaultErr");
       errBox.textContent = msg;
       errBox.style.display = "block";
+      if (abrirAdminSugestao) {
+        document.getElementById("vaultAdminBox").style.display = "block";
+      }
+    }
+
+    function exibirSucessoCofre(msg) {
+      document.getElementById("vaultErr").style.display = "none";
+      const okBox = document.getElementById("vaultOk");
+      if (okBox) {
+        okBox.textContent = msg;
+        okBox.style.display = "block";
+      }
     }
 
     function verificarBloqueioLocalCofre() {
@@ -1150,7 +1449,7 @@
         const info = JSON.parse(localStorage.getItem(LS_LOCKOUT) || "{}");
         if (info.until && info.until > Date.now()) {
           const min = Math.max(1, Math.ceil((info.until - Date.now()) / 60000));
-          return "🔒 Bloqueado por tentativas incorretas. Aguarde " + min + " min.";
+          return "🔒 Bloqueado por 30 min após 5 tentativas incorretas. Aguarde " + min + " min (ou use a Chave Mestre do Administrador).";
         }
       } catch (e) {}
       return null;
@@ -1161,8 +1460,8 @@
         const info = JSON.parse(localStorage.getItem(LS_LOCKOUT) || "{}");
         const count = (Number(info.count) || 0) + 1;
         if (count >= 5) {
-          localStorage.setItem(LS_LOCKOUT, JSON.stringify({ count: 0, until: Date.now() + 15 * 60 * 1000 }));
-          return "🔒 5 tentativas incorretas! Acesso bloqueado por 15 minutos.";
+          localStorage.setItem(LS_LOCKOUT, JSON.stringify({ count: 0, until: Date.now() + 30 * 60 * 1000 }));
+          return "🔒 5 tentativas incorretas! Acesso bloqueado por 30 minutos.";
         }
         localStorage.setItem(LS_LOCKOUT, JSON.stringify({ count: count, until: 0 }));
         return null;
@@ -1173,10 +1472,67 @@
       try { localStorage.removeItem(LS_LOCKOUT); } catch (e) {}
     }
 
+    async function executarDesbloqueioMestre() {
+      const cfgAtual = lerConfig();
+      const urlVisivel = document.getElementById("vaultUrlWrap").style.display !== "none";
+      const url = (urlVisivel ? document.getElementById("vault_url").value : cfgAtual.url).trim();
+      const masterRaw = document.getElementById("vault_master_key").value.trim();
+
+      if (!url || !url.startsWith("https://script.google.com/")) {
+        __forcarMostrarUrlCofre = true;
+        configurarTelaCofre();
+        alternarPainelAdminCofre(true);
+        exibirErroCofre("⚠️ Informe primeiro a URL /exec da planilha bloqueada.");
+        return;
+      }
+      if (!masterRaw) {
+        exibirErroCofre("⚠️ Digite a Chave Mestre exclusiva do Administrador.");
+        document.getElementById("vault_master_key").focus();
+        return;
+      }
+
+      const btn = document.getElementById("btnExecMaster");
+      btn.disabled = true;
+      btn.textContent = "🔑 Validando Chave Mestre...";
+
+      try {
+        const masterHash = await sha256HexBrowser("MASTER::" + masterRaw);
+        const resp = await fetch(url, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "adminUnblock",
+            clientSig: APP_CLIENT_SIG,
+            masterHash: masterHash
+          })
+        });
+        const json = await resp.json();
+        document.getElementById("vault_master_key").value = "";
+
+        if (!json.ok) {
+          exibirErroCofre(json.error || "❌ Chave Mestre inválida.");
+          return;
+        }
+
+        // Remove também o bloqueio local de 30 minutos deste aparelho!
+        limparFalhasLocaisCofre();
+        localStorage.setItem(LS_CFG, JSON.stringify({ url: url }));
+        alternarPainelAdminCofre(false);
+        exibirSucessoCofre(json.mensagem || "🔓 Bloqueio de 30 minutos removido! Digite o PIN normal para entrar.");
+        document.getElementById("vault_pin").focus();
+      } catch (err) {
+        exibirErroCofre("❌ Falha ao conectar na API para desbloqueio.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ Remover Bloqueio de 30 Minutos Agora";
+      }
+    }
+
     async function desbloquearCofre() {
       const msgLock = verificarBloqueioLocalCofre();
       if (msgLock) {
-        exibirErroCofre(msgLock);
+        exibirErroCofre(msgLock, true);
         return;
       }
 
@@ -1200,34 +1556,48 @@
 
       const btn = document.getElementById("btnUnlockVault");
       btn.disabled = true;
-      btn.textContent = "🔐 Verificando credenciais...";
+      btn.textContent = "🔐 Autenticando SHA-256...";
       document.getElementById("vaultErr").style.display = "none";
 
       try {
+        // A senha real NUNCA viaja em texto puro: apenas o hash SHA-256!
+        const pinHash = await sha256HexBrowser("PIN::" + pin);
         const resp = await fetch(url, {
           method: "POST",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ pin: pin, action: "dados", payload: {} })
+          body: JSON.stringify({
+            pinHash: pinHash,
+            clientSig: APP_CLIENT_SIG,
+            action: "dados",
+            payload: {}
+          })
         });
         const json = await resp.json();
+        document.getElementById("vault_pin").value = "";
+
         if (!json.ok) {
-          const msgLocal = registrarFalhaLocalCofre();
-          exibirErroCofre(msgLocal || json.error || "❌ Senha / PIN incorreto.");
-          document.getElementById("vault_pin").value = "";
+          if (json.locked) {
+            localStorage.setItem(LS_LOCKOUT, JSON.stringify({ count: 0, until: Date.now() + 30 * 60 * 1000 }));
+            exibirErroCofre(json.error || "🔒 Bloqueado por 30 minutos.", true);
+          } else {
+            const msgLocal = registrarFalhaLocalCofre();
+            exibirErroCofre(msgLocal || json.error || "❌ Senha / PIN incorreto.", Boolean(msgLocal));
+          }
           return;
         }
 
-        // Autenticado com sucesso! Salva apenas a URL no aparelho e mantém o PIN só na sessão ativa
+        // Sucesso: guarda apenas o Token Temporário (expira em 30 min) — a senha é descartada da memória!
         limparFalhasLocaisCofre();
         localStorage.setItem(LS_CFG, JSON.stringify({ url: url }));
-        SESSION_PIN = pin;
-        try { sessionStorage.setItem(SS_AUTH, pin); } catch (e) {}
+        SESSION_TOKEN = json.sessionToken || "";
+        try { sessionStorage.setItem(SS_TOKEN, SESSION_TOKEN); } catch (e) {}
+        __ultimoToqueTs = Date.now();
 
         document.getElementById("cfg_url").value = url;
         document.getElementById("cfg_pin").value = "";
-        document.getElementById("vault_pin").value = "";
         __forcarMostrarUrlCofre = false;
+        alternarPainelAdminCofre(false);
 
         aplicarEstado(json.dados, false, true);
         irParaMesAtual();
@@ -1238,7 +1608,7 @@
 
         document.body.classList.remove("app-locked");
         document.getElementById("vaultOverlay").classList.add("hidden");
-        toast("🔓 Cofre desbloqueado com sucesso!");
+        toast("🔓 Cofre desbloqueado (sessão segura de 30 min)!");
       } catch (err) {
         exibirErroCofre("❌ Não foi possível validar na API. Verifique a URL /exec e sua conexão.");
       } finally {
@@ -1247,12 +1617,25 @@
       }
     }
 
-    function bloquearAplicativoAgora() {
-      SESSION_PIN = "";
-      try { sessionStorage.removeItem(SS_AUTH); } catch (e) {}
+    function bloquearAplicativoAgora(motivoOpcional = "") {
+      const cfg = lerConfig();
+      const tokAntigo = SESSION_TOKEN;
+      SESSION_TOKEN = "";
+      try { sessionStorage.removeItem(SS_TOKEN); } catch (e) {}
+
+      // Revoga o token no servidor Google em background
+      if (cfg.url && tokAntigo) {
+        fetch(cfg.url, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "logout", sessionToken: tokAntigo, clientSig: APP_CLIENT_SIG })
+        }).catch(() => {});
+      }
+
       aplicarEstado(criarEstadoNeutroInicial(), false, true);
       __forcarMostrarUrlCofre = false;
-      configurarTelaCofre();
+      configurarTelaCofre(typeof motivoOpcional === "string" ? motivoOpcional : "");
     }
 
     const MAPA_ABAS_INFO = {
@@ -1372,24 +1755,33 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // ===================== COMUNICAÇÃO COM A API APPS SCRIPT =====================
+    // ===================== COMUNICAÇÃO COM A API APPS SCRIPT (TOKEN TEMPORÁRIO + SHA-256) =====================
     async function chamarApi(action, payload = {}) {
       const cfg = lerConfig();
-      if (!cfg.url) throw new Error("NO_API_URL");
+      if (!cfg.url || !cfg.token) throw new Error("NO_ACTIVE_SESSION");
 
       const resp = await fetch(cfg.url, {
         method: "POST",
         redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ pin: cfg.pin, action: action, payload: payload })
+        body: JSON.stringify({
+          sessionToken: cfg.token,
+          clientSig: APP_CLIENT_SIG,
+          action: action,
+          payload: payload
+        })
       });
       const json = await resp.json();
       if (!json.ok) {
         if (json.authError) {
           bloquearAplicativoAgora();
-          exibirErroCofre(json.error || "❌ Sessão expirada ou PIN inválido.");
+          exibirErroCofre(json.error || "⏳ Sessão expirada. Digite sua senha novamente.", Boolean(json.locked));
         }
         throw new Error(json.error || "Erro na API da planilha");
+      }
+      if (json.sessionToken) {
+        SESSION_TOKEN = json.sessionToken;
+        try { sessionStorage.setItem(SS_TOKEN, SESSION_TOKEN); } catch (e) {}
       }
       return json;
     }
@@ -1399,11 +1791,8 @@
       const btn = document.getElementById("btnSync");
       const dot = document.getElementById("syncDot");
 
-      if (!cfg.url || !cfg.pin) {
-        document.getElementById("setupBanner").style.display = "flex";
-        dot.classList.remove("live");
-        dot.title = !cfg.url ? "Modo Local • Conecte a URL da API em Ajustes" : "Informe seu PIN de segurança em Ajustes";
-        if (mostrarAviso) abrirTab("ajustes");
+      if (!cfg.url || !cfg.token) {
+        configurarTelaCofre();
         return;
       }
 
@@ -1413,47 +1802,75 @@
 
       try {
         const res = await chamarApi("dados");
-        aplicarEstado(res.dados, true, forcarVigente);
+        aplicarEstado(res.dados, false, forcarVigente);
         dot.classList.add("live");
         const agora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
         dot.title = "Sincronizado com Google Sheets • " + agora;
         if (mostrarAviso) toast("✅ Sincronizado com o Google Sheets!");
       } catch (err) {
         dot.classList.remove("live");
-        dot.title = "Offline (cache local)";
+        dot.title = "Sessão desconectada";
         if (mostrarAviso) toast("❌ " + (err.message || err));
       } finally {
         btn.classList.remove("spinning");
       }
     }
 
-    function salvarConfigESincronizar() {
+    async function salvarConfigESincronizar() {
       const url = document.getElementById("cfg_url").value.trim();
       const pinDigitado = document.getElementById("cfg_pin").value.trim();
-      const pinSalvo = lerConfig().pin;
-      const pin = pinDigitado || pinSalvo;
 
       if (!url || !url.startsWith("https://script.google.com/")) {
         toast("⚠️ Cole uma URL válida do Google Apps Script (/exec).");
         return;
       }
-      if (!pin) {
-        toast("⚠️ Adicione sua senha ou PIN de segurança.");
+      if (!pinDigitado) {
+        toast("⚠️ Digite sua senha ou PIN de segurança para autenticar.");
         document.getElementById("cfg_pin").focus();
         return;
       }
-      localStorage.setItem(LS_CFG, JSON.stringify({ url }));
-      SESSION_PIN = pin;
-      try { sessionStorage.setItem(SS_AUTH, pin); } catch (e) {}
+
       document.getElementById("cfg_pin").value = "";
-      toast("⏳ Validando conexão segura...");
-      sincronizarPlanilha(true, true).then(() => abrirTab("resumo"));
+      toast("🔐 Autenticando nova conexão SHA-256...");
+      try {
+        const pinHash = await sha256HexBrowser("PIN::" + pinDigitado);
+        const resp = await fetch(url, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ pinHash: pinHash, clientSig: APP_CLIENT_SIG, action: "dados", payload: {} })
+        });
+        const json = await resp.json();
+        if (!json.ok) {
+          toast("❌ " + (json.error || "Falha na autenticação"));
+          return;
+        }
+        localStorage.setItem(LS_CFG, JSON.stringify({ url }));
+        SESSION_TOKEN = json.sessionToken || "";
+        try { sessionStorage.setItem(SS_TOKEN, SESSION_TOKEN); } catch (e) {}
+        aplicarEstado(json.dados, false, true);
+        irParaMesAtual();
+        toast("✅ Conectado com segurança máxima!");
+        abrirTab("resumo");
+      } catch (err) {
+        toast("❌ Falha ao conectar na URL informada.");
+      }
     }
 
     function desconectarETrocarPlanilha() {
+      const tokAntigo = SESSION_TOKEN;
+      const cfg = lerConfig();
+      if (cfg.url && tokAntigo) {
+        fetch(cfg.url, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "logout", sessionToken: tokAntigo, clientSig: APP_CLIENT_SIG })
+        }).catch(() => {});
+      }
       localStorage.removeItem(LS_CFG);
-      SESSION_PIN = "";
-      try { sessionStorage.removeItem(SS_AUTH); } catch (e) {}
+      SESSION_TOKEN = "";
+      try { sessionStorage.removeItem(SS_TOKEN); } catch (e) {}
       document.getElementById("cfg_url").value = "";
       document.getElementById("cfg_pin").value = "";
       aplicarEstado(criarEstadoNeutroInicial(), false, true);
@@ -1516,13 +1933,15 @@
     }
 
     function popularSelectsFormularios(selecionarCategoriaNova = null, forcarCompVigente = false) {
-      const baseCats = (STATE.categoriasDisponiveis || ["Casa","Dom","Mercado","Carro/Moto","Lazer","Estudos","Assinatura"])
+      const baseCats = (STATE.categoriasDisponiveis || [])
         .filter(c => c && c !== "Outro" && c !== "Outros");
       lerCategoriasCustomLocais().forEach(c => {
         if (!baseCats.some(x => x.toLowerCase() === c.toLowerCase())) baseCats.push(c);
       });
 
-      ["f_cat", "fx_cat"].forEach(id => {
+      ["f_cat", "fx_cat", "ed_c_cat", "ed_fx_cat"].forEach(id => {
+        const selCheck = document.getElementById(id);
+        if (!selCheck) return;
         const sel = document.getElementById(id);
         const valorAnterior = selecionarCategoriaNova || sel.value;
         sel.innerHTML = "";
@@ -1546,20 +1965,22 @@
       verificarCategoriaOutro("compra");
       verificarCategoriaOutro("fixa");
 
-      // Popula Cartões dinamicamente de acordo com a planilha conectada
-      const selCard = document.getElementById("f_cartao");
-      if (selCard) {
+      // Popula Cartões e Formas de Pagamento exclusivamente a partir dos dados vindos da planilha conectada
+      const cardsPlanilha = [];
+      (STATE.cartoes || []).forEach(c => {
+        const nm = String(c.cartao || "").trim();
+        if (nm && nm !== "-" && !cardsPlanilha.includes(nm)) cardsPlanilha.push(nm);
+      });
+      (STATE.cartoesDisponiveis || []).forEach(nm => {
+        const limpo = String(nm || "").trim();
+        if (limpo && limpo !== "-" && !limpo.toLowerCase().includes("outro") && !cardsPlanilha.includes(limpo)) cardsPlanilha.push(limpo);
+      });
+      if (!cardsPlanilha.includes("-")) cardsPlanilha.push("-");
+
+      ["f_cartao", "ed_c_cartao"].forEach(idSel => {
+        const selCard = document.getElementById(idSel);
+        if (!selCard) return;
         const cardAnt = selCard.value;
-        const cardsPlanilha = [];
-        (STATE.cartoes || []).forEach(c => {
-          const nm = String(c.cartao || "").trim();
-          if (nm && !cardsPlanilha.includes(nm)) cardsPlanilha.push(nm);
-        });
-        (STATE.cartoesDisponiveis || ["C6 Bank", "Nubank", "Santander", "Itaú"]).forEach(nm => {
-          const limpo = String(nm || "").trim();
-          if (limpo && !limpo.toLowerCase().includes("outro") && !cardsPlanilha.includes(limpo)) cardsPlanilha.push(limpo);
-        });
-        cardsPlanilha.push("-");
         selCard.innerHTML = "";
         cardsPlanilha.forEach(nm => {
           const o = document.createElement("option");
@@ -1567,11 +1988,42 @@
           selCard.appendChild(o);
         });
         if (cardAnt && cardsPlanilha.includes(cardAnt)) selCard.value = cardAnt;
-      }
+      });
+
+      const formasPlanilha = ["Dinheiro/PIX"];
+      (STATE.formasDisponiveis || []).forEach(fm => {
+        const limpo = String(fm || "").trim();
+        if (limpo && !formasPlanilha.includes(limpo)) formasPlanilha.push(limpo);
+      });
+      cardsPlanilha.forEach(nm => {
+        if (nm !== "-") {
+          const opC = "Cartão de Crédito (" + nm + ")";
+          if (!formasPlanilha.includes(opC)) formasPlanilha.push(opC);
+        }
+      });
+      (STATE.despesasFixas || []).forEach(fx => {
+        const fm = String(fx.forma || "").trim();
+        if (fm && !formasPlanilha.includes(fm)) formasPlanilha.push(fm);
+      });
+
+      ["fx_forma", "ed_fx_forma"].forEach(idForma => {
+        const selF = document.getElementById(idForma);
+        if (!selF) return;
+        const antF = selF.value;
+        selF.innerHTML = "";
+        formasPlanilha.forEach(fm => {
+          const o = document.createElement("option");
+          o.value = fm; o.textContent = fm;
+          selF.appendChild(o);
+        });
+        if (antF && formasPlanilha.includes(antF)) selF.value = antF;
+      });
 
       const compVig = obterCompetenciaVigente();
       const comps = STATE.competenciasDisponiveis || STATE.fluxoMensal.map(m => m.competencia);
-      ["f_fatura", "fx_comp", "gn_comp"].forEach(id => {
+      ["f_fatura", "fx_comp", "gn_comp", "ed_c_fatura", "ed_fx_comp", "ed_gn_comp"].forEach(id => {
+        const elCheck = document.getElementById(id);
+        if (!elCheck) return;
         const el = document.getElementById(id);
         const ant = el.value;
         el.innerHTML = "";
@@ -1615,7 +2067,9 @@
       mesIdxSelecionado = idx >= 0 ? idx : 0;
       const compSel = STATE.fluxoMensal[mesIdxSelecionado]?.competencia;
       if (compSel) {
-        ["f_fatura", "fx_comp", "gn_comp"].forEach(id => {
+        ["f_fatura", "fx_comp", "gn_comp", "ed_c_fatura", "ed_fx_comp", "ed_gn_comp"].forEach(id => {
+        const elCheck = document.getElementById(id);
+        if (!elCheck) return;
           const el = document.getElementById(id);
           if (el && Array.from(el.options).some(o => o.value === compSel)) el.value = compSel;
         });
@@ -1703,7 +2157,7 @@
         }
       });
 
-    
+      // Grade de Cartões alimentada 100% pela aba de cartões da planilha conectada (zero cartões/limites fixos no HTML)
       const porCartaoMes = {};
       const abertoPorCartao = {};
       STATE.parcelas.forEach(p => {
@@ -1715,44 +2169,23 @@
         }
       });
 
-      const cfgAtual = lerConfig();
-      const cartoesBase = (STATE.cartoes && STATE.cartoes.length)
-        ? STATE.cartoes
-        : (cfgAtual.url ? [
-            { cartao: "C6 Bank", limite: 10000, vencimento: "Dia 10" },
-            { cartao: "Itaú", limite: 6000, vencimento: "Dia 05" },
-            { cartao: "Nubank", limite: 6000, vencimento: "Dia 05" }
-          ] : []);
+      const cartoesBase = Array.isArray(STATE.cartoes) ? STATE.cartoes.filter(c => String(c.cartao || "").trim() !== "") : [];
 
-      function temaWalletCartao(nome) {
-        const nm = String(nome || "").toLowerCase();
-        if (nm.includes("c6")) {
-          return { ico: "⚫", bg: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)", corVenc: "#94a3b8", corLivre: "#34d399", limPadrao: 10000 };
-        }
-        if (nm.includes("santander")) {
-          return { ico: "🔴", bg: "linear-gradient(135deg, #b91c1c 0%, #450a0a 100%)", corVenc: "#fecaca", corLivre: "#fca5a5", limPadrao: 6000 };
-        }
-        if (nm.includes("ita")) {
-          return { ico: "🟠", bg: "linear-gradient(135deg, #9a3412 0%, #431407 100%)", corVenc: "#fed7aa", corLivre: "#fde68a", limPadrao: 6000 };
-        }
-        if (nm.includes("nu")) {
-          return { ico: "🟣", bg: "linear-gradient(135deg, #6b21a8 0%, #3b0764 100%)", corVenc: "#e9d5ff", corLivre: "#d8b4fe", limPadrao: 6000 };
-        }
-        if (nm.includes("inter")) {
-          return { ico: "🟠", bg: "linear-gradient(135deg, #ea580c 0%, #7c2d12 100%)", corVenc: "#ffedd5", corLivre: "#fed7aa", limPadrao: 6000 };
-        }
-        if (nm.includes("bradesco")) {
-          return { ico: "🔴", bg: "linear-gradient(135deg, #be123c 0%, #4c0519 100%)", corVenc: "#ffe4e6", corLivre: "#fda4af", limPadrao: 6000 };
-        }
-        return { ico: "💳", bg: "linear-gradient(135deg, #1d4ed8 0%, #1e1b4b 100%)", corVenc: "#bfdbfe", corLivre: "#7dd3fc", limPadrao: 5000 };
-      }
+      const PALETA_CARTOES = [
+        { ico: "⚫", bg: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)", corVenc: "#94a3b8", corLivre: "#34d399" },
+        { ico: "🟠", bg: "linear-gradient(135deg, #9a3412 0%, #431407 100%)", corVenc: "#fed7aa", corLivre: "#fde68a" },
+        { ico: "🟣", bg: "linear-gradient(135deg, #6b21a8 0%, #3b0764 100%)", corVenc: "#e9d5ff", corLivre: "#d8b4fe" },
+        { ico: "🔴", bg: "linear-gradient(135deg, #b91c1c 0%, #450a0a 100%)", corVenc: "#fecaca", corLivre: "#fca5a5" },
+        { ico: "🔵", bg: "linear-gradient(135deg, #1d4ed8 0%, #1e1b4b 100%)", corVenc: "#bfdbfe", corLivre: "#7dd3fc" },
+        { ico: "🟢", bg: "linear-gradient(135deg, #065f46 0%, #022c22 100%)", corVenc: "#a7f3d0", corLivre: "#6ee7b7" }
+      ];
 
       document.getElementById("listaCartoesResumo").innerHTML = cartoesBase.length === 0
-        ? `<div class="card" style="grid-column:1 / -1; width:100%; margin:0; text-align:center; color:var(--muted); font-size:12.5px; padding:18px 14px;">🔗 Conecte a URL da sua planilha e seu PIN na aba <strong>⚙️ Ajustes</strong> para carregar seus cartões e faturas.</div>`
-        : cartoesBase.map(c => {
+        ? `<div class="card" style="grid-column:1 / -1; width:100%; margin:0; text-align:center; color:var(--muted); font-size:12.5px; padding:18px 14px;">🔗 Nenhum cartão carregado no momento. Sincronize com sua planilha para exibir seus cartões.</div>`
+        : cartoesBase.map((c, idxCard) => {
         const fatMes = porCartaoMes[c.cartao] || 0;
-        const t = temaWalletCartao(c.cartao);
-        const lim = Number(c.limite) || t.limPadrao;
+        const t = PALETA_CARTOES[idxCard % PALETA_CARTOES.length];
+        const lim = Number(c.limite) || 0;
         const emAb = (c.emAberto !== undefined && c.emAberto !== null) ? Number(c.emAberto) : (abertoPorCartao[c.cartao] || 0);
         const livre = (c.disponivel !== undefined && c.disponivel !== null && Number(c.limite) > 0)
           ? Number(c.disponivel)
@@ -1814,10 +2247,13 @@
               </div>
               <div class="item-right">
                 <div class="item-val">${brl(p.minhaParte)}</div>
-                <button class="status-tap ${isPaid ? 'st-paid' : 'st-open'}"
-                  onclick="alternarItemMobile('Lancamentos_Parcelas', ${p.rowIndex || 0}, '${isPaid ? 'A pagar' : 'Paga'}')">
-                  ${isPaid ? "✅ Paga" : "⏳ A pagar"}
-                </button>
+                <div class="item-actions">
+                  <button class="edit-tap" title="Editar compra/parcelas" onclick="abrirModalEditarCompra('${p.idCompra}')">✏️</button>
+                  <button class="status-tap ${isPaid ? 'st-paid' : 'st-open'}" style="margin-top:0;"
+                    onclick="alternarItemMobile('Lancamentos_Parcelas', ${p.rowIndex || 0}, '${isPaid ? 'A pagar' : 'Paga'}')">
+                    ${isPaid ? "✅ Paga" : "⏳ A pagar"}
+                  </button>
+                </div>
               </div>
             </div>
           `;
@@ -1835,10 +2271,13 @@
               </div>
               <div class="item-right">
                 <div class="item-val">${brl(f.valor)}</div>
-                <button class="status-tap ${isPaid ? 'st-paid' : 'st-open'}"
-                  onclick="alternarItemMobile('Despesas_Fixas', ${f.rowIndex || 0}, '${isPaid ? 'A pagar' : 'Paga'}')">
-                  ${isPaid ? "✅ Paga" : "⏳ A pagar"}
-                </button>
+                <div class="item-actions">
+                  <button class="edit-tap" title="Editar conta fixa" onclick="abrirModalEditarFixa(${f.rowIndex || 0})">✏️</button>
+                  <button class="status-tap ${isPaid ? 'st-paid' : 'st-open'}" style="margin-top:0;"
+                    onclick="alternarItemMobile('Despesas_Fixas', ${f.rowIndex || 0}, '${isPaid ? 'A pagar' : 'Paga'}')">
+                    ${isPaid ? "✅ Paga" : "⏳ A pagar"}
+                  </button>
+                </div>
               </div>
             </div>
           `;
@@ -1856,10 +2295,13 @@
               </div>
               <div class="item-right">
                 <div class="item-val" style="color:#34d399">+ ${brl(g.valor)}</div>
-                <button class="status-tap ${isRec ? 'st-paid' : 'st-open'}"
-                  onclick="alternarItemMobile('Ganhos', ${g.rowIndex || 0}, '${isRec ? 'Previsto' : 'Recebido'}')">
-                  ${isRec ? "✅ Recebido" : "⏳ Previsto"}
-                </button>
+                <div class="item-actions">
+                  <button class="edit-tap" title="Editar ganho / salário" onclick="abrirModalEditarGanho(${g.rowIndex || 0})">✏️</button>
+                  <button class="status-tap ${isRec ? 'st-paid' : 'st-open'}" style="margin-top:0;"
+                    onclick="alternarItemMobile('Ganhos', ${g.rowIndex || 0}, '${isRec ? 'Previsto' : 'Recebido'}')">
+                    ${isRec ? "✅ Recebido" : "⏳ Previsto"}
+                  </button>
+                </div>
               </div>
             </div>
           `;
@@ -2289,9 +2731,12 @@
                   ${p.cartao} • ${p.categoria} • Total ${brl(valTotal)}
                 </div>
               </div>
-              <span class="badge ${p.anoFinal >= 2028 ? 'b-purple' : 'b-blue'}">
-                ${p.anoFinal >= 2028 ? "🟣 Até " + p.anoFinal : "Até " + p.anoFinal}
-              </span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button class="edit-tap" onclick="abrirModalEditarCompra('${p.id}')">✏️ Editar</button>
+                <span class="badge ${p.anoFinal >= anoProjFiltro ? 'b-purple' : 'b-blue'}">
+                  ${p.anoFinal >= anoProjFiltro ? "🟣 Até " + p.anoFinal : "Até " + p.anoFinal}
+                </span>
+              </div>
             </div>
 
             <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
@@ -2385,6 +2830,337 @@
       renderTudo();
     }
 
+    // ===================== EDIÇÃO E EXCLUSÃO DE COMPRAS, FIXAS E GANHOS =====================
+    function fecharModalEdicao() {
+      document.getElementById("editModalBackdrop").classList.remove("open");
+    }
+
+    function abrirModalEditarCompra(idCompra) {
+      let pm = (STATE.parcelamentos || []).find(x => x.id === idCompra);
+      if (!pm) {
+        const ps = (STATE.parcelas || []).filter(x => x.idCompra === idCompra);
+        if (!ps.length) { toast("⚠️ Compra não encontrada para edição."); return; }
+        const p0 = ps[0];
+        const idxPri = compToIdx(p0.competencia) - ((p0.parcelaNum || 1) - 1);
+        pm = {
+          id: idCompra,
+          descricao: p0.descricao,
+          categoria: p0.categoria,
+          dataCompra: p0.dataCompra,
+          cartao: p0.cartao,
+          totalParcelas: p0.totalParcelas || ps.length,
+          primeiraFatura: idxToComp(idxPri),
+          valorParcelaCartao: p0.valorCartao,
+          minhaParteParcela: p0.minhaParte
+        };
+      }
+
+      popularSelectsFormularios(null, false);
+
+      const tot = Math.max(1, Number(pm.totalParcelas) || 1);
+      const vtCartao = Math.round((Number(pm.valorParcelaCartao || pm.minhaParteParcela || 0) * tot) * 100) / 100;
+      const vtMinha = Math.round((Number(pm.minhaParteParcela || 0) * tot) * 100) / 100;
+
+      document.getElementById("editModalTitle").textContent = "✏️ Editar Compra (" + pm.id + ")";
+      document.getElementById("editFormCompra").style.display = "block";
+      document.getElementById("editFormFixa").style.display = "none";
+      document.getElementById("editFormGanho").style.display = "none";
+
+      document.getElementById("ed_c_id").value = pm.id;
+      document.getElementById("ed_c_desc").value = pm.descricao || "";
+      document.getElementById("ed_c_vt").value = vtCartao > 0 ? vtCartao.toFixed(2) : "";
+      document.getElementById("ed_c_vmt").value = (vtMinha > 0 && Math.abs(vtMinha - vtCartao) > 0.02) ? vtMinha.toFixed(2) : "";
+      document.getElementById("ed_c_tot").value = String(tot);
+      document.getElementById("ed_c_tot_extra").value = tot > 12 ? String(tot) : "";
+      document.getElementById("ed_c_data").value = pm.dataCompra || "";
+
+      const selCard = document.getElementById("ed_c_cartao");
+      if (pm.cartao && !Array.from(selCard.options).some(o => o.value === pm.cartao)) {
+        const opt = document.createElement("option");
+        opt.value = pm.cartao; opt.textContent = pm.cartao;
+        selCard.appendChild(opt);
+      }
+      selCard.value = pm.cartao || "-";
+
+      const selCat = document.getElementById("ed_c_cat");
+      if (pm.categoria && !Array.from(selCat.options).some(o => o.value === pm.categoria)) {
+        const opt = document.createElement("option");
+        opt.value = pm.categoria; opt.textContent = pm.categoria;
+        selCat.insertBefore(opt, selCat.lastElementChild);
+      }
+      if (pm.categoria) selCat.value = pm.categoria;
+      document.getElementById("wrapOutroEdCompra").classList.remove("show");
+      document.getElementById("ed_c_cat_outro").value = "";
+
+      const selFat = document.getElementById("ed_c_fatura");
+      if (pm.primeiraFatura && !Array.from(selFat.options).some(o => o.value === pm.primeiraFatura)) {
+        const opt = document.createElement("option");
+        opt.value = pm.primeiraFatura; opt.textContent = pm.primeiraFatura;
+        selFat.insertBefore(opt, selFat.firstChild);
+      }
+      if (pm.primeiraFatura) selFat.value = pm.primeiraFatura;
+
+      renderPreviewEdicaoCompra();
+      document.getElementById("editModalBackdrop").classList.add("open");
+    }
+
+    function escolherBotaoParcelaEdicao(n) {
+      document.getElementById("ed_c_tot").value = String(n);
+      document.getElementById("ed_c_tot_extra").value = "";
+      renderPreviewEdicaoCompra();
+    }
+
+    function escolherParcelaEdicaoExtra(val) {
+      const n = parseInt(val || "0", 10);
+      if (n >= 1) document.getElementById("ed_c_tot").value = String(n);
+      renderPreviewEdicaoCompra();
+    }
+
+    function renderPreviewEdicaoCompra() {
+      const vt = parseFloat(document.getElementById("ed_c_vt").value || 0);
+      const vmtRaw = document.getElementById("ed_c_vmt").value;
+      const vmt = vmtRaw !== "" ? parseFloat(vmtRaw) : vt;
+      const totSel = Math.max(1, parseInt(document.getElementById("ed_c_tot").value || "1", 10));
+
+      let htmlBtns = "";
+      for (let n = 1; n <= 12; n++) {
+        const sub = vmt > 0 ? brl(Math.round((vmt / n) * 100) / 100) : (n === 1 ? "À vista" : n + "x");
+        htmlBtns += `
+          <button type="button" class="parc-tile ${totSel === n ? 'active' : ''}" onclick="escolherBotaoParcelaEdicao(${n})">
+            <strong>${n}x</strong>
+            <span>${sub}</span>
+          </button>
+        `;
+      }
+      document.getElementById("gridBotoesEdicaoCompra").innerHTML = htmlBtns;
+
+      const vpMinha = Math.round((vmt / totSel) * 100) / 100;
+      const fatIni = document.getElementById("ed_c_fatura").value || obterCompetenciaVigente();
+      const idxFim = compToIdx(fatIni) + (totSel - 1);
+      const fatFim = idxToComp(idxFim);
+
+      document.getElementById("ed_c_preview").innerHTML = `
+        <div style="font-size:15.5px; font-weight:800; color:#34d399; margin-bottom:3px;">
+          ✨ Novo plano: ${totSel}x de ${brl(vpMinha)}/mês
+        </div>
+        • Total: <strong>${brl(vmt)}</strong> • Período: <strong>${fatIni}</strong> → <strong>${fatFim}</strong>
+      `;
+    }
+
+    async function salvarEdicaoCompra() {
+      const idCompra = document.getElementById("ed_c_id").value.trim();
+      const desc = document.getElementById("ed_c_desc").value.trim();
+      const vt = parseFloat(document.getElementById("ed_c_vt").value || 0);
+      const vmtRaw = document.getElementById("ed_c_vmt").value;
+      const tot = Math.max(1, parseInt(document.getElementById("ed_c_tot").value || "1", 10));
+
+      if (!desc) { toast("⚠️ Informe a descrição da compra."); return; }
+      if (!vt || vt <= 0) { toast("⚠️ Informe o Valor Total da compra."); return; }
+
+      let cat = document.getElementById("ed_c_cat").value;
+      if (cat === "__OUTRO__") {
+        cat = document.getElementById("ed_c_cat_outro").value.trim();
+        if (!cat) { toast("⚠️ Informe o nome da nova categoria."); return; }
+        salvarCategoriaCustomLocal(cat);
+      }
+
+      const btn = document.getElementById("btnSalvarEdCompra");
+      btn.disabled = true;
+      toast("⏳ Atualizando compra e recalculando parcelas na planilha...");
+
+      try {
+        const res = await chamarApi("editarCompra", {
+          idCompra: idCompra,
+          descricao: desc,
+          valorTotalCartao: vt,
+          minhaParteTotal: vmtRaw !== "" ? parseFloat(vmtRaw) : "",
+          totalParcelas: tot,
+          cartao: document.getElementById("ed_c_cartao").value,
+          categoria: cat,
+          primeiraFatura: document.getElementById("ed_c_fatura").value,
+          dataCompra: document.getElementById("ed_c_data").value
+        });
+        aplicarEstado(res.dados, false, false);
+        fecharModalEdicao();
+        toast(`✅ Compra atualizada (${tot}x de ${brl(res.resultado.minhaParteParcela)})!`);
+      } catch (err) {
+        toast("❌ Erro ao atualizar: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function abrirModalEditarFixa(rowIndex) {
+      const fx = (STATE.despesasFixas || []).find(x => x.rowIndex === rowIndex);
+      if (!fx) { toast("⚠️ Conta fixa não encontrada."); return; }
+
+      popularSelectsFormularios(null, false);
+
+      document.getElementById("editModalTitle").textContent = "✏️ Editar Conta Fixa";
+      document.getElementById("editFormCompra").style.display = "none";
+      document.getElementById("editFormFixa").style.display = "block";
+      document.getElementById("editFormGanho").style.display = "none";
+
+      document.getElementById("ed_fx_row").value = String(fx.rowIndex);
+      document.getElementById("ed_fx_desc").value = fx.descricao || "";
+      document.getElementById("ed_fx_val").value = Number(fx.valor || 0).toFixed(2);
+      document.getElementById("ed_fx_dia").value = String(fx.diaVencimento || 10);
+      document.getElementById("ed_fx_status").value = fx.status === "Paga" ? "Paga" : "A pagar";
+      document.getElementById("ed_fx_escopo").value = "0";
+
+      const selCat = document.getElementById("ed_fx_cat");
+      if (fx.categoria && !Array.from(selCat.options).some(o => o.value === fx.categoria)) {
+        const opt = document.createElement("option");
+        opt.value = fx.categoria; opt.textContent = fx.categoria;
+        selCat.insertBefore(opt, selCat.lastElementChild);
+      }
+      if (fx.categoria) selCat.value = fx.categoria;
+      document.getElementById("wrapOutroEdFixa").classList.remove("show");
+      document.getElementById("ed_fx_cat_outro").value = "";
+
+      const selForma = document.getElementById("ed_fx_forma");
+      if (fx.forma && !Array.from(selForma.options).some(o => o.value === fx.forma)) {
+        const opt = document.createElement("option");
+        opt.value = fx.forma; opt.textContent = fx.forma;
+        selForma.appendChild(opt);
+      }
+      if (fx.forma) selForma.value = fx.forma;
+
+      const selComp = document.getElementById("ed_fx_comp");
+      if (fx.competencia && !Array.from(selComp.options).some(o => o.value === fx.competencia)) {
+        const opt = document.createElement("option");
+        opt.value = fx.competencia; opt.textContent = fx.competencia;
+        selComp.insertBefore(opt, selComp.firstChild);
+      }
+      if (fx.competencia) selComp.value = fx.competencia;
+
+      document.getElementById("editModalBackdrop").classList.add("open");
+    }
+
+    async function salvarEdicaoFixa() {
+      const rowIndex = parseInt(document.getElementById("ed_fx_row").value || "0", 10);
+      const desc = document.getElementById("ed_fx_desc").value.trim();
+      const val = parseFloat(document.getElementById("ed_fx_val").value || 0);
+      if (!desc || isNaN(val) || val < 0) { toast("⚠️ Preencha descrição e valor válido."); return; }
+
+      let cat = document.getElementById("ed_fx_cat").value;
+      if (cat === "__OUTRO__") {
+        cat = document.getElementById("ed_fx_cat_outro").value.trim();
+        if (!cat) { toast("⚠️ Informe a nova categoria."); return; }
+        salvarCategoriaCustomLocal(cat);
+      }
+
+      const btn = document.getElementById("btnSalvarEdFixa");
+      btn.disabled = true;
+      toast("⏳ Salvando alterações da conta fixa...");
+
+      try {
+        const res = await chamarApi("editarDespesaFixa", {
+          rowIndex: rowIndex,
+          descricao: desc,
+          valor: val,
+          diaVencimento: document.getElementById("ed_fx_dia").value,
+          categoria: cat,
+          formaPagamento: document.getElementById("ed_fx_forma").value,
+          competencia: document.getElementById("ed_fx_comp").value,
+          status: document.getElementById("ed_fx_status").value,
+          aplicarTodasDoAno: document.getElementById("ed_fx_escopo").value === "1"
+        });
+        aplicarEstado(res.dados, false, false);
+        fecharModalEdicao();
+        toast(`✅ Conta fixa atualizada (${res.resultado.alteradas} registro(s))!`);
+      } catch (err) {
+        toast("❌ Erro: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function abrirModalEditarGanho(rowIndex) {
+      const gn = (STATE.ganhosLista || []).find(x => x.rowIndex === rowIndex);
+      if (!gn) { toast("⚠️ Ganho não encontrado."); return; }
+
+      popularSelectsFormularios(null, false);
+
+      document.getElementById("editModalTitle").textContent = "✏️ Editar Ganho / Salário";
+      document.getElementById("editFormCompra").style.display = "none";
+      document.getElementById("editFormFixa").style.display = "none";
+      document.getElementById("editFormGanho").style.display = "block";
+
+      document.getElementById("ed_gn_row").value = String(gn.rowIndex);
+      document.getElementById("ed_gn_desc").value = gn.descricao || "";
+      document.getElementById("ed_gn_val").value = Number(gn.valor || 0).toFixed(2);
+      document.getElementById("ed_gn_dia").value = String(gn.diaRecebimento || 5);
+      document.getElementById("ed_gn_status").value = gn.status === "Recebido" ? "Recebido" : "Previsto";
+      document.getElementById("ed_gn_escopo").value = "0";
+
+      const selComp = document.getElementById("ed_gn_comp");
+      if (gn.competencia && !Array.from(selComp.options).some(o => o.value === gn.competencia)) {
+        const opt = document.createElement("option");
+        opt.value = gn.competencia; opt.textContent = gn.competencia;
+        selComp.insertBefore(opt, selComp.firstChild);
+      }
+      if (gn.competencia) selComp.value = gn.competencia;
+
+      document.getElementById("editModalBackdrop").classList.add("open");
+    }
+
+    async function salvarEdicaoGanho() {
+      const rowIndex = parseInt(document.getElementById("ed_gn_row").value || "0", 10);
+      const desc = document.getElementById("ed_gn_desc").value.trim();
+      const val = parseFloat(document.getElementById("ed_gn_val").value || 0);
+      if (!desc || isNaN(val) || val < 0) { toast("⚠️ Preencha descrição e valor válido."); return; }
+
+      const btn = document.getElementById("btnSalvarEdGanho");
+      btn.disabled = true;
+      toast("⏳ Salvando alterações do ganho...");
+
+      try {
+        const res = await chamarApi("editarGanho", {
+          rowIndex: rowIndex,
+          descricao: desc,
+          valor: val,
+          diaRecebimento: document.getElementById("ed_gn_dia").value,
+          competencia: document.getElementById("ed_gn_comp").value,
+          status: document.getElementById("ed_gn_status").value,
+          aplicarTodasDoAno: document.getElementById("ed_gn_escopo").value === "1"
+        });
+        aplicarEstado(res.dados, false, false);
+        fecharModalEdicao();
+        toast(`✅ Ganho atualizado (${res.resultado.alteradas} registro(s))!`);
+      } catch (err) {
+        toast("❌ Erro: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function excluirLancamentoEmEdicao(tipo) {
+      if (!confirm("Tem certeza que deseja excluir este lançamento da planilha?")) return;
+      toast("🗑️ Excluindo da planilha...");
+      try {
+        let res = null;
+        if (tipo === "compra") {
+          res = await chamarApi("excluirCompra", { idCompra: document.getElementById("ed_c_id").value.trim() });
+        } else if (tipo === "fixa") {
+          res = await chamarApi("excluirDespesaFixa", {
+            rowIndex: parseInt(document.getElementById("ed_fx_row").value || "0", 10),
+            aplicarTodasDoAno: document.getElementById("ed_fx_escopo").value === "1"
+          });
+        } else if (tipo === "ganho") {
+          res = await chamarApi("excluirGanho", {
+            rowIndex: parseInt(document.getElementById("ed_gn_row").value || "0", 10),
+            aplicarTodasDoAno: document.getElementById("ed_gn_escopo").value === "1"
+          });
+        }
+        if (res && res.dados) aplicarEstado(res.dados, false, false);
+        fecharModalEdicao();
+        toast("✅ Lançamento excluído!");
+      } catch (err) {
+        toast("❌ Erro ao excluir: " + err.message);
+      }
+    }
+
     // ===================== BOOTSTRAP (ABRE SEMPRE NO MÊS VIGENTE!) =====================
     window.addEventListener("DOMContentLoaded", () => {
       if ("serviceWorker" in navigator) {
@@ -2402,7 +3178,7 @@
       irParaMesAtual();
 
       // Se a sessão atual já foi autenticada nesta aba, sincroniza e libera; caso contrário, exige senha no Cofre!
-      if (cfg.url && cfg.pin) {
+      if (cfg.url && cfg.token) {
         document.body.classList.remove("app-locked");
         document.getElementById("vaultOverlay").classList.add("hidden");
         sincronizarPlanilha(false, true);
