@@ -487,7 +487,7 @@
       left: 50%; transform: translateX(-50%);
       background: #1e293b; color: #fff; border: 1px solid var(--indigo);
       padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.5); z-index: 200;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5); z-index: 350;
       display: none; width: calc(100% - 32px); max-width: 420px; text-align: center;
     }
 
@@ -498,14 +498,16 @@
     }
     body.app-locked .ios-header,
     body.app-locked main,
-    body.app-locked .tabbar-wrap {
+    body.app-locked .tabbar-wrap,
+    body.app-locked .edit-modal-backdrop,
+    body.app-locked .confirm-modal-backdrop {
       filter: blur(22px);
       opacity: 0;
       pointer-events: none !important;
       user-select: none;
     }
     .vault-overlay {
-      position: fixed; inset: 0; z-index: 180;
+      position: fixed; inset: 0; z-index: 300;
       background:
         radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.22), transparent 45%),
         radial-gradient(circle at 80% 85%, rgba(168, 85, 247, 0.20), transparent 48%),
@@ -600,6 +602,94 @@
       width: 100%; margin-top: 10px; padding: 12px; border-radius: 13px;
       background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.38);
       color: #fda4af; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+
+    /* ===================== POP-UP DE CONFIRMAÇÃO DE AÇÕES ESTILO iOS ===================== */
+    .confirm-modal-backdrop {
+      position: fixed; inset: 0; z-index: 250;
+      background: rgba(4, 7, 15, 0.74);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .confirm-modal-backdrop.open { display: flex; }
+    .confirm-dialog {
+      width: 100%; max-width: 375px;
+      background: linear-gradient(160deg, rgba(20, 28, 49, 0.98) 0%, rgba(13, 19, 35, 0.99) 100%);
+      border: 1px solid rgba(129, 140, 248, 0.36);
+      border-radius: 22px;
+      padding: 20px 18px 18px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0.5px rgba(255, 255, 255, 0.16);
+      text-align: center;
+      animation: popConfirmIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popConfirmIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .confirm-icon-badge {
+      width: 50px; height: 50px; margin: 0 auto 11px auto;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 23px;
+      background: rgba(99, 102, 241, 0.20);
+      border: 1px solid rgba(129, 140, 248, 0.38);
+    }
+    .confirm-icon-badge.tone-danger {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+    .confirm-icon-badge.tone-success {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.42);
+    }
+    .confirm-title {
+      margin: 0 0 5px 0; font-size: 16.5px; font-weight: 800; color: #f8fafc; letter-spacing: -0.2px;
+    }
+    .confirm-sub {
+      margin: 0 0 13px 0; font-size: 12.5px; color: var(--muted); line-height: 1.45;
+    }
+    .confirm-summary-box {
+      background: rgba(8, 12, 22, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 16px;
+      text-align: left;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .confirm-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.10);
+    }
+    .confirm-row:last-child { border-bottom: none; }
+    .confirm-row span { color: var(--muted); font-size: 11.5px; flex-shrink: 0; }
+    .confirm-row strong { color: #f1f5f9; font-weight: 700; text-align: right; word-break: break-word; }
+    .confirm-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .btn-confirm-cancel {
+      padding: 12px 10px; border-radius: 13px;
+      background: rgba(148, 163, 184, 0.13);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-confirm-ok {
+      padding: 12px 10px; border-radius: 13px; border: none;
+      background: linear-gradient(135deg, #6366f1 0%, #9333ea 100%);
+      color: #fff; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.32);
+    }
+    .btn-confirm-ok.tone-danger {
+      background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.34);
+    }
+    .btn-confirm-ok.tone-success {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.30);
     }
   </style>
 </head>
@@ -1172,6 +1262,20 @@
     </div>
   </div>
 
+  <!-- POP-UP DE CONFIRMAÇÃO OBRIGATÓRIA ANTES DE CRIAR, EDITAR OU EXCLUIR QUALQUER LANÇAMENTO -->
+  <div class="confirm-modal-backdrop" id="confirmModalBackdrop" onclick="if(event.target===this) responderConfirmacaoModal(false)">
+    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="confirm-icon-badge" id="confirmModalIcon">✏️</div>
+      <h3 class="confirm-title" id="confirmModalTitle">Confirmar Ação?</h3>
+      <p class="confirm-sub" id="confirmModalSub">Confira os detalhes antes de prosseguir:</p>
+      <div class="confirm-summary-box" id="confirmModalDetails"></div>
+      <div class="confirm-actions">
+        <button type="button" class="btn-confirm-cancel" id="btnConfirmCancel" onclick="responderConfirmacaoModal(false)">Cancelar</button>
+        <button type="button" class="btn-confirm-ok" id="btnConfirmOk" onclick="responderConfirmacaoModal(true)">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- BOTTOM FLOATING CAPSULE NAVIGATION BAR (OPÇÃO 3: EMOJIS ORIGINAIS + CÁPSULA ÍNDIGO/ROXA) -->
   <div class="tabbar-wrap">
     <nav class="tabbar" id="floatingTabbar" style="--active-tab-idx: 0;">
@@ -1265,6 +1369,71 @@
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
     }
+
+    let __confirmModalResolver = null;
+
+    function pedirConfirmacaoModal(opcoes) {
+      const icoEl = document.getElementById("confirmModalIcon");
+      const titEl = document.getElementById("confirmModalTitle");
+      const subEl = document.getElementById("confirmModalSub");
+      const detEl = document.getElementById("confirmModalDetails");
+      const okBtn = document.getElementById("btnConfirmOk");
+      const cancelBtn = document.getElementById("btnConfirmCancel");
+      const backdrop = document.getElementById("confirmModalBackdrop");
+
+      const tom = opcoes.tom || "primary"; // 'primary' | 'danger' | 'success'
+      icoEl.textContent = opcoes.icone || "✏️";
+      icoEl.className = "confirm-icon-badge" + (tom === "danger" ? " tone-danger" : (tom === "success" ? " tone-success" : ""));
+
+      titEl.textContent = opcoes.titulo || "Confirmar Alteração?";
+      subEl.textContent = opcoes.subtitulo || "Confira os dados abaixo antes de executar a ação:";
+
+      const linhas = Array.isArray(opcoes.linhas) ? opcoes.linhas : [];
+      detEl.textContent = "";
+      linhas.forEach(l => {
+        const row = document.createElement("div");
+        row.className = "confirm-row";
+        const sp = document.createElement("span");
+        sp.textContent = String(l[0] === undefined || l[0] === null ? "" : l[0]);
+        const st = document.createElement("strong");
+        st.textContent = String(l[1] === undefined || l[1] === null ? "" : l[1]);
+        row.appendChild(sp);
+        row.appendChild(st);
+        detEl.appendChild(row);
+      });
+      detEl.style.display = linhas.length > 0 ? "block" : "none";
+
+      cancelBtn.textContent = opcoes.textoCancelar || "Cancelar";
+      okBtn.textContent = opcoes.textoConfirmar || "Confirmar";
+      okBtn.className = "btn-confirm-ok" + (tom === "danger" ? " tone-danger" : (tom === "success" ? " tone-success" : ""));
+
+      if (__confirmModalResolver) {
+        const prev = __confirmModalResolver;
+        __confirmModalResolver = null;
+        prev(false);
+      }
+
+      backdrop.classList.add("open");
+      return new Promise(resolve => {
+        __confirmModalResolver = resolve;
+      });
+    }
+
+    function responderConfirmacaoModal(confirmado) {
+      const backdrop = document.getElementById("confirmModalBackdrop");
+      backdrop.classList.remove("open");
+      if (__confirmModalResolver) {
+        const fn = __confirmModalResolver;
+        __confirmModalResolver = null;
+        fn(Boolean(confirmado));
+      }
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.getElementById("confirmModalBackdrop").classList.contains("open")) {
+        responderConfirmacaoModal(false);
+      }
+    });
     function compToIdx(str) {
       const p = String(str || "").trim().split(/\s+/);
       if (p.length < 2) return 0;
@@ -2313,17 +2482,41 @@
     }
 
     async function alternarItemMobile(aba, rowIndex, novoStatus) {
-      const cfg = lerConfig();
+      let itemAlvo = null;
+      let rotuloTipo = "Lançamento";
+      let valorExib = 0;
+
       if (aba === "Lancamentos_Parcelas") {
-        const it = STATE.parcelas.find(x => x.rowIndex === rowIndex);
-        if (it) it.status = novoStatus;
+        itemAlvo = STATE.parcelas.find(x => x.rowIndex === rowIndex);
+        rotuloTipo = "Compra Parcelada";
+        valorExib = itemAlvo ? itemAlvo.minhaParte : 0;
       } else if (aba === "Despesas_Fixas") {
-        const it = (STATE.despesasFixas || []).find(x => x.rowIndex === rowIndex);
-        if (it) it.status = novoStatus;
+        itemAlvo = (STATE.despesasFixas || []).find(x => x.rowIndex === rowIndex);
+        rotuloTipo = "Conta Fixa";
+        valorExib = itemAlvo ? itemAlvo.valor : 0;
       } else if (aba === "Ganhos") {
-        const it = (STATE.ganhosLista || []).find(x => x.rowIndex === rowIndex);
-        if (it) it.status = novoStatus;
+        itemAlvo = (STATE.ganhosLista || []).find(x => x.rowIndex === rowIndex);
+        rotuloTipo = "Ganho / Salário";
+        valorExib = itemAlvo ? itemAlvo.valor : 0;
       }
+
+      const ok = await pedirConfirmacaoModal({
+        icone: (novoStatus === "Paga" || novoStatus === "Recebido") ? "✅" : "⏳",
+        tom: (novoStatus === "Paga" || novoStatus === "Recebido") ? "success" : "primary",
+        titulo: "Confirmar Alteração de Status?",
+        subtitulo: "Deseja alterar o status deste lançamento?",
+        linhas: [
+          ["Tipo", rotuloTipo],
+          ["Descrição", itemAlvo ? itemAlvo.descricao : "-"],
+          ["Valor", brl(valorExib)],
+          ["Novo Status", novoStatus]
+        ],
+        textoConfirmar: "Sim, Alterar"
+      });
+      if (!ok) return;
+
+      const cfg = lerConfig();
+      if (itemAlvo) itemAlvo.status = novoStatus;
       recalcularLocalmente();
 
       if (!cfg.url) {
@@ -2342,6 +2535,24 @@
     async function quitarMesInteiro() {
       const m = STATE.fluxoMensal[mesIdxSelecionado];
       if (!m) return;
+
+      const qtdParcsPend = STATE.parcelas.filter(p => p.competencia === m.competencia && p.status !== "Paga").length;
+      const qtdFixasPend = (STATE.despesasFixas || []).filter(f => f.competencia === m.competencia && f.status !== "Paga").length;
+
+      const ok = await pedirConfirmacaoModal({
+        icone: "✅",
+        tom: "success",
+        titulo: "Quitar Todas as Contas do Mês?",
+        subtitulo: "Deseja marcar todas as parcelas e contas fixas deste mês como Pagas?",
+        linhas: [
+          ["Competência", m.competencia],
+          ["Pendências", `${qtdParcsPend} parcela(s) e ${qtdFixasPend} fixa(s)`],
+          ["Novo Status", "Paga"]
+        ],
+        textoConfirmar: "Sim, Quitar Mês"
+      });
+      if (!ok) return;
+
       const cfg = lerConfig();
       STATE.parcelas.forEach(p => { if (p.competencia === m.competencia) p.status = "Paga"; });
       (STATE.despesasFixas || []).forEach(f => { if (f.competencia === m.competencia) f.status = "Paga"; });
@@ -2446,15 +2657,15 @@
         return;
       }
 
+      const ehCatCustom = document.getElementById("f_cat").value === "__OUTRO__";
       let catEscolhida = document.getElementById("f_cat").value;
-      if (catEscolhida === "__OUTRO__") {
+      if (ehCatCustom) {
         catEscolhida = document.getElementById("f_cat_outro").value.trim();
         if (!catEscolhida) {
           toast("⚠️ Digite qual categoria atrelar a esta compra.");
           document.getElementById("f_cat_outro").focus();
           return;
         }
-        salvarCategoriaCustomLocal(catEscolhida);
       }
 
       const tot = parseInt(totRaw, 10);
@@ -2462,20 +2673,40 @@
       const vmt = vmtRaw !== "" ? parseFloat(vmtRaw) : vt;
       const vpCartao = Math.round((vt / tot) * 100) / 100;
       const vpMinha = Math.round((vmt / tot) * 100) / 100;
+      const cartaoSel = document.getElementById("f_cartao").value;
+      const fatIni = document.getElementById("f_fatura").value;
+      const fatFim = idxToComp(compToIdx(fatIni) + (tot - 1));
+
+      const ok = await pedirConfirmacaoModal({
+        icone: "🚀",
+        tom: "primary",
+        titulo: "Confirmar Nova Compra?",
+        subtitulo: "Deseja criar este lançamento parcelado na planilha?",
+        linhas: [
+          ["Compra", desc],
+          ["Parcelas", `${tot}x de ${brl(vpMinha)} (Total ${brl(vmt)})`],
+          ["Cartão / Cat.", `${cartaoSel} • ${catEscolhida}`],
+          ["Período", `${fatIni} → ${fatFim}`]
+        ],
+        textoConfirmar: "Sim, Lançar"
+      });
+      if (!ok) return;
+
+      if (ehCatCustom) salvarCategoriaCustomLocal(catEscolhida);
 
       const payload = {
         descricao: desc,
         categoria: catEscolhida,
         dataCompra: document.getElementById("f_data").value || new Date().toLocaleDateString("pt-BR"),
         formaPagamento: "Cartão de Crédito",
-        cartao: document.getElementById("f_cartao").value,
+        cartao: cartaoSel,
         valorTotalCartao: vt,
         minhaParteTotal: vmtRaw !== "" ? vmt : "",
         valorParcelaCartao: vpCartao,
         minhaParteParcela: vmtRaw !== "" ? vpMinha : "",
         totalParcelas: tot,
         parcelaInicial: 1,
-        primeiraFatura: document.getElementById("f_fatura").value,
+        primeiraFatura: fatIni,
         statusInicial: document.getElementById("f_status").value
       };
 
@@ -2521,29 +2752,52 @@
       const val = parseFloat(document.getElementById("fx_val").value || 0);
       if (!desc || !val) { toast("⚠️ Preencha descrição e valor."); return; }
 
+      const ehCatCustom = document.getElementById("fx_cat").value === "__OUTRO__";
       let catFixa = document.getElementById("fx_cat").value;
-      if (catFixa === "__OUTRO__") {
+      if (ehCatCustom) {
         catFixa = document.getElementById("fx_cat_outro").value.trim();
         if (!catFixa) {
           toast("⚠️ Digite qual categoria atrelar a esta conta fixa.");
           document.getElementById("fx_cat_outro").focus();
           return;
         }
-        salvarCategoriaCustomLocal(catFixa);
       }
+
+      const cfg = lerConfig();
+      if (!cfg.url) { toast("⚠️ Conecte a URL da API na aba Ajustes primeiro."); abrirTab("ajustes"); return; }
+
+      const diaVenc = document.getElementById("fx_dia").value;
+      const formaSel = document.getElementById("fx_forma").value;
+      const compSel = document.getElementById("fx_comp").value;
+      const ehRec = document.getElementById("fx_rec").value === "1";
+
+      const ok = await pedirConfirmacaoModal({
+        icone: "📌",
+        tom: "primary",
+        titulo: "Confirmar Nova Conta Fixa?",
+        subtitulo: "Deseja adicionar esta conta fixa na planilha?",
+        linhas: [
+          ["Conta Fixa", desc],
+          ["Valor Mensal", `${brl(val)} (Dia ${diaVenc})`],
+          ["Forma / Cat.", `${formaSel} • ${catFixa}`],
+          ["Recorrência", ehRec ? `De ${compSel} até Dezembro` : `Apenas em ${compSel}`]
+        ],
+        textoConfirmar: "Sim, Salvar"
+      });
+      if (!ok) return;
+
+      if (ehCatCustom) salvarCategoriaCustomLocal(catFixa);
 
       const payload = {
         descricao: desc,
         valor: val,
-        diaVencimento: document.getElementById("fx_dia").value,
+        diaVencimento: diaVenc,
         categoria: catFixa,
-        formaPagamento: document.getElementById("fx_forma").value,
-        competencia: document.getElementById("fx_comp").value,
-        recorrenteAteDezembro: document.getElementById("fx_rec").value === "1",
+        formaPagamento: formaSel,
+        competencia: compSel,
+        recorrenteAteDezembro: ehRec,
         status: "A pagar"
       };
-      const cfg = lerConfig();
-      if (!cfg.url) { toast("⚠️ Conecte a URL da API na aba Ajustes primeiro."); abrirTab("ajustes"); return; }
       const btn = document.getElementById("btnSalvarFixa");
       btn.disabled = true;
       toast("⏳ Salvando despesa fixa...");
@@ -2567,16 +2821,36 @@
       const desc = document.getElementById("gn_desc").value.trim();
       const val = parseFloat(document.getElementById("gn_val").value || 0);
       if (!desc || !val) { toast("⚠️ Preencha descrição e valor."); return; }
+
+      const cfg = lerConfig();
+      if (!cfg.url) { toast("⚠️ Conecte a URL da API na aba Ajustes primeiro."); abrirTab("ajustes"); return; }
+
+      const diaRec = document.getElementById("gn_dia").value;
+      const compSel = document.getElementById("gn_comp").value;
+      const ehRec = document.getElementById("gn_rec").value === "1";
+
+      const ok = await pedirConfirmacaoModal({
+        icone: "💰",
+        tom: "success",
+        titulo: "Confirmar Novo Ganho?",
+        subtitulo: "Deseja registrar este ganho / salário na planilha?",
+        linhas: [
+          ["Descrição", desc],
+          ["Valor", `${brl(val)} (Dia ${diaRec})`],
+          ["Recorrência", ehRec ? `De ${compSel} até Dezembro` : `Apenas em ${compSel}`]
+        ],
+        textoConfirmar: "Sim, Salvar"
+      });
+      if (!ok) return;
+
       const payload = {
         descricao: desc,
         valor: val,
-        diaRecebimento: document.getElementById("gn_dia").value,
-        competencia: document.getElementById("gn_comp").value,
-        recorrenteAteDezembro: document.getElementById("gn_rec").value === "1",
+        diaRecebimento: diaRec,
+        competencia: compSel,
+        recorrenteAteDezembro: ehRec,
         status: "Previsto"
       };
-      const cfg = lerConfig();
-      if (!cfg.url) { toast("⚠️ Conecte a URL da API na aba Ajustes primeiro."); abrirTab("ajustes"); return; }
       const btn = document.getElementById("btnSalvarGanho");
       btn.disabled = true;
       toast("⏳ Salvando ganho...");
@@ -2765,6 +3039,18 @@
     async function acionarProjecao2027Mobile() {
       const cfg = lerConfig();
       if (!cfg.url) { toast("⚠️ Conecte a URL da API acima primeiro."); return; }
+      const ok = await pedirConfirmacaoModal({
+        icone: "📋",
+        tom: "primary",
+        titulo: "Copiar Base para 2027?",
+        subtitulo: "Deseja copiar as assinaturas fixas e salário base para os 12 meses de 2027?",
+        linhas: [
+          ["Ação", "Copiar Contas Fixas + Salário Base"],
+          ["Destino", "Janeiro 2027 a Dezembro 2027"]
+        ],
+        textoConfirmar: "Sim, Copiar"
+      });
+      if (!ok) return;
       toast("⏳ Copiando modelo base de Assinaturas e Salário para 2027...");
       try {
         const res = await chamarApi("copiarBase2027");
@@ -2957,12 +3243,35 @@
       if (!desc) { toast("⚠️ Informe a descrição da compra."); return; }
       if (!vt || vt <= 0) { toast("⚠️ Informe o Valor Total da compra."); return; }
 
+      const ehCatCustom = document.getElementById("ed_c_cat").value === "__OUTRO__";
       let cat = document.getElementById("ed_c_cat").value;
-      if (cat === "__OUTRO__") {
+      if (ehCatCustom) {
         cat = document.getElementById("ed_c_cat_outro").value.trim();
         if (!cat) { toast("⚠️ Informe o nome da nova categoria."); return; }
-        salvarCategoriaCustomLocal(cat);
       }
+
+      const vmt = vmtRaw !== "" ? parseFloat(vmtRaw) : vt;
+      const vpMinha = Math.round((vmt / tot) * 100) / 100;
+      const cartaoSel = document.getElementById("ed_c_cartao").value;
+      const fatIni = document.getElementById("ed_c_fatura").value;
+      const fatFim = idxToComp(compToIdx(fatIni) + (tot - 1));
+
+      const ok = await pedirConfirmacaoModal({
+        icone: "✏️",
+        tom: "primary",
+        titulo: "Confirmar Edição da Compra?",
+        subtitulo: "Deseja aplicar estas alterações e recalcular as parcelas na planilha?",
+        linhas: [
+          ["Compra", `${desc} (${idCompra})`],
+          ["Novo Plano", `${tot}x de ${brl(vpMinha)} (Total ${brl(vmt)})`],
+          ["Cartão / Cat.", `${cartaoSel} • ${cat}`],
+          ["Período", `${fatIni} → ${fatFim}`]
+        ],
+        textoConfirmar: "Sim, Alterar"
+      });
+      if (!ok) return;
+
+      if (ehCatCustom) salvarCategoriaCustomLocal(cat);
 
       const btn = document.getElementById("btnSalvarEdCompra");
       btn.disabled = true;
@@ -3043,12 +3352,35 @@
       const val = parseFloat(document.getElementById("ed_fx_val").value || 0);
       if (!desc || isNaN(val) || val < 0) { toast("⚠️ Preencha descrição e valor válido."); return; }
 
+      const ehCatCustom = document.getElementById("ed_fx_cat").value === "__OUTRO__";
       let cat = document.getElementById("ed_fx_cat").value;
-      if (cat === "__OUTRO__") {
+      if (ehCatCustom) {
         cat = document.getElementById("ed_fx_cat_outro").value.trim();
         if (!cat) { toast("⚠️ Informe a nova categoria."); return; }
-        salvarCategoriaCustomLocal(cat);
       }
+
+      const diaVenc = document.getElementById("ed_fx_dia").value;
+      const formaSel = document.getElementById("ed_fx_forma").value;
+      const compSel = document.getElementById("ed_fx_comp").value;
+      const stSel = document.getElementById("ed_fx_status").value;
+      const aplicarTodas = document.getElementById("ed_fx_escopo").value === "1";
+
+      const ok = await pedirConfirmacaoModal({
+        icone: "✏️",
+        tom: "primary",
+        titulo: "Confirmar Edição de Conta Fixa?",
+        subtitulo: "Deseja salvar as alterações desta conta fixa na planilha?",
+        linhas: [
+          ["Conta Fixa", desc],
+          ["Novo Valor", `${brl(val)} (Dia ${diaVenc} • ${stSel})`],
+          ["Forma / Cat.", `${formaSel} • ${cat}`],
+          ["Alcance", aplicarTodas ? "Todos os meses do ano com este nome" : `Apenas em ${compSel}`]
+        ],
+        textoConfirmar: "Sim, Alterar"
+      });
+      if (!ok) return;
+
+      if (ehCatCustom) salvarCategoriaCustomLocal(cat);
 
       const btn = document.getElementById("btnSalvarEdFixa");
       btn.disabled = true;
@@ -3111,6 +3443,25 @@
       const val = parseFloat(document.getElementById("ed_gn_val").value || 0);
       if (!desc || isNaN(val) || val < 0) { toast("⚠️ Preencha descrição e valor válido."); return; }
 
+      const diaRec = document.getElementById("ed_gn_dia").value;
+      const compSel = document.getElementById("ed_gn_comp").value;
+      const stSel = document.getElementById("ed_gn_status").value;
+      const aplicarTodas = document.getElementById("ed_gn_escopo").value === "1";
+
+      const ok = await pedirConfirmacaoModal({
+        icone: "✏️",
+        tom: "primary",
+        titulo: "Confirmar Edição do Ganho?",
+        subtitulo: "Deseja salvar as alterações deste ganho / salário na planilha?",
+        linhas: [
+          ["Descrição", desc],
+          ["Novo Valor", `${brl(val)} (Dia ${diaRec} • ${stSel})`],
+          ["Alcance", aplicarTodas ? "Todos os meses do ano com este nome" : `Apenas em ${compSel}`]
+        ],
+        textoConfirmar: "Sim, Alterar"
+      });
+      if (!ok) return;
+
       const btn = document.getElementById("btnSalvarEdGanho");
       btn.disabled = true;
       toast("⏳ Salvando alterações do ganho...");
@@ -3120,10 +3471,10 @@
           rowIndex: rowIndex,
           descricao: desc,
           valor: val,
-          diaRecebimento: document.getElementById("ed_gn_dia").value,
-          competencia: document.getElementById("ed_gn_comp").value,
-          status: document.getElementById("ed_gn_status").value,
-          aplicarTodasDoAno: document.getElementById("ed_gn_escopo").value === "1"
+          diaRecebimento: diaRec,
+          competencia: compSel,
+          status: stSel,
+          aplicarTodasDoAno: aplicarTodas
         });
         aplicarEstado(res.dados, false, false);
         fecharModalEdicao();
@@ -3136,7 +3487,58 @@
     }
 
     async function excluirLancamentoEmEdicao(tipo) {
-      if (!confirm("Tem certeza que deseja excluir este lançamento da planilha?")) return;
+      let tituloExc = "Confirmar Exclusão?";
+      let subExc = "Tem certeza que deseja excluir este lançamento da planilha?";
+      let linhasExc = [];
+
+      if (tipo === "compra") {
+        const idC = document.getElementById("ed_c_id").value.trim();
+        const descC = document.getElementById("ed_c_desc").value.trim() || idC;
+        const totC = document.getElementById("ed_c_tot").value || "1";
+        const vtC = parseFloat(document.getElementById("ed_c_vt").value || 0);
+        tituloExc = "Excluir Compra Parcelada?";
+        subExc = "Esta compra e todas as suas parcelas serão removidas da planilha:";
+        linhasExc = [
+          ["Compra", `${descC} (${idC})`],
+          ["Valor Total", `${brl(vtC)} (${totC}x)`],
+          ["Alcance", "Compra + todas as parcelas"]
+        ];
+      } else if (tipo === "fixa") {
+        const descF = document.getElementById("ed_fx_desc").value.trim() || "Conta Fixa";
+        const valF = parseFloat(document.getElementById("ed_fx_val").value || 0);
+        const compF = document.getElementById("ed_fx_comp").value;
+        const todasF = document.getElementById("ed_fx_escopo").value === "1";
+        tituloExc = "Excluir Conta Fixa?";
+        subExc = "Confira o alcance da exclusão antes de confirmar:";
+        linhasExc = [
+          ["Conta Fixa", descF],
+          ["Valor", brl(valF)],
+          ["Alcance", todasF ? "Todos os meses deste ano com este nome" : `Apenas em ${compF}`]
+        ];
+      } else if (tipo === "ganho") {
+        const descG = document.getElementById("ed_gn_desc").value.trim() || "Ganho";
+        const valG = parseFloat(document.getElementById("ed_gn_val").value || 0);
+        const compG = document.getElementById("ed_gn_comp").value;
+        const todasG = document.getElementById("ed_gn_escopo").value === "1";
+        tituloExc = "Excluir Ganho / Salário?";
+        subExc = "Confira o alcance da exclusão antes de confirmar:";
+        linhasExc = [
+          ["Ganho", descG],
+          ["Valor", brl(valG)],
+          ["Alcance", todasG ? "Todos os meses deste ano com este nome" : `Apenas em ${compG}`]
+        ];
+      }
+
+      const ok = await pedirConfirmacaoModal({
+        icone: "🗑️",
+        tom: "danger",
+        titulo: tituloExc,
+        subtitulo: subExc,
+        linhas: linhasExc,
+        textoConfirmar: "Sim, Excluir"
+      });
+      if (!ok) return;
+
       toast("🗑️ Excluindo da planilha...");
       try {
         let res = null;
