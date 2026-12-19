@@ -1035,7 +1035,7 @@
 
         <div class="row-2">
           <div class="field">
-            <label>1ª Fatura em</label>
+            <label>1ª Fatura da Compra</label>
             <select id="f_fatura" onchange="renderBotoesEPreviewMobile()"></select>
           </div>
           <div class="field">
@@ -1045,6 +1045,16 @@
               <option value="Paga">Paga</option>
             </select>
           </div>
+        </div>
+
+        <div class="outro-box" id="wrapInicio2027">
+          <label style="display:block; font-size:11px; font-weight:700; color:#6ee7b7; text-transform:uppercase; margin-bottom:6px;">
+            🗓️ Compra iniciada em 2026 — Como lançar na planilha?
+          </label>
+          <select id="f_corte_2027" onchange="renderBotoesEPreviewMobile()">
+            <option value="1">✨ Começar a lançar em Jan/2027 (parcelas de 2026 já passadas)</option>
+            <option value="0">📅 Gerar todas as parcelas desde o mês de 2026 escolhido</option>
+          </select>
         </div>
 
         <div class="field">
@@ -2405,23 +2415,36 @@
       });
 
       const compVig = obterCompetenciaVigente();
-      const comps = STATE.competenciasDisponiveis || STATE.fluxoMensal.map(m => m.competencia);
+      const setComps = new Set();
+      for (let ano = 2026; ano <= 2029; ano++) {
+        for (let m = 0; m < 12; m++) {
+          setComps.add(MESES_PT[m] + " " + ano);
+        }
+      }
+      (STATE.competenciasDisponiveis || []).forEach(c => { if (c) setComps.add(c); });
+      (STATE.fluxoMensal || []).forEach(m => { if (m && m.competencia) setComps.add(m.competencia); });
+      const compsTodas = Array.from(setComps).sort((a, b) => compToIdx(a) - compToIdx(b));
+      const compsAtivas = compsTodas.filter(c => compToIdx(c) >= compToIdx("Janeiro 2027") || c === compVig);
+
       ["f_fatura", "fx_comp", "gn_comp", "ed_c_fatura", "ed_fx_comp", "ed_gn_comp"].forEach(id => {
-        const elCheck = document.getElementById(id);
-        if (!elCheck) return;
         const el = document.getElementById(id);
+        if (!el) return;
         const ant = el.value;
+        const listaUsada = (id === "f_fatura" || id === "ed_c_fatura") ? compsTodas : compsAtivas;
         el.innerHTML = "";
-        comps.forEach(c => {
+        listaUsada.forEach(c => {
           const o = document.createElement("option");
           o.value = c;
           o.textContent = c === compVig ? "📍 " + c + " (Vigente)" : c;
           el.appendChild(o);
         });
-        if (!forcarCompVigente && ant && comps.includes(ant)) {
+        const padrao = (id === "f_fatura")
+          ? (listaUsada.includes("Janeiro 2027") && compToIdx(compVig) < compToIdx("Janeiro 2027") ? compVig : compVig)
+          : compVig;
+        if (!forcarCompVigente && ant && listaUsada.includes(ant)) {
           el.value = ant;
-        } else if (comps.includes(compVig)) {
-          el.value = compVig;
+        } else if (listaUsada.includes(padrao)) {
+          el.value = padrao;
         }
       });
     }
@@ -2890,6 +2913,14 @@
       }
       document.getElementById("gridBotoesParcelasMobile").innerHTML = htmlBtns;
 
+      const fat = document.getElementById("f_fatura").value || obterCompetenciaVigente();
+      const idxIni = compToIdx(fat);
+      const idxJan27 = compToIdx("Janeiro 2027");
+      const ehInicio2026 = idxIni < idxJan27;
+      const wrap27 = document.getElementById("wrapInicio2027");
+      if (wrap27) wrap27.classList.toggle("show", ehInicio2026);
+      const cortarEm2027 = ehInicio2026 && (document.getElementById("f_corte_2027")?.value !== "0");
+
       if (!totSel || totSel < 1) {
         document.getElementById("f_preview").innerHTML = vt > 0
           ? `💡 Valor Total: <strong>${brl(vt)}</strong> — <strong>toque em um botão de parcela acima (1x a 12x)</strong> para ver o cálculo automático de cada parcela!`
@@ -2899,11 +2930,33 @@
 
       const vpCartao = Math.round((vt / totSel) * 100) / 100;
       const vpMinha = Math.round((vmt / totSel) * 100) / 100;
-      const fat = document.getElementById("f_fatura").value || obterCompetenciaVigente();
-      const idxIni = compToIdx(fat);
       const idxFim = idxIni + (totSel - 1);
       const fatFim = idxToComp(idxFim);
       const anoFim = Math.floor(idxFim / 12);
+
+      let extra2027Html = "";
+      if (cortarEm2027) {
+        const qtd2026 = idxJan27 - idxIni;
+        const pIni27 = qtd2026 + 1;
+        const qtd2027 = totSel - qtd2026;
+        if (qtd2027 <= 0) {
+          extra2027Html = `
+            <div style="margin-top:7px; padding:7px 9px; border-radius:9px; background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.38); color:#fde68a; font-size:11.5px;">
+              ⚠️ Com <strong>${totSel}x</strong> iniciando em <strong>${fat}</strong>, a compra terminou em <strong>${fatFim}</strong> (não restam parcelas em 2027). Aumente as parcelas ou escolha <em>"Gerar todas desde 2026"</em> abaixo.
+            </div>
+          `;
+        } else {
+          const pIniFmt = String(pIni27).padStart(2, "0") + "/" + String(totSel).padStart(2, "0");
+          const pFimFmt = String(totSel).padStart(2, "0") + "/" + String(totSel).padStart(2, "0");
+          const saldo2027 = Math.round(qtd2027 * vpMinha * 100) / 100;
+          extra2027Html = `
+            <div style="margin-top:7px; padding:7px 9px; border-radius:9px; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); color:#d1fae5; font-size:11.5px;">
+              ⏭️ <strong>2026 ignorado:</strong> ${qtd2026}x já passadas<br>
+              🟢 <strong>Entram em 2027+:</strong> ${qtd2027}x restantes — Parcela <strong>${pIniFmt}</strong> (Janeiro 2027) até <strong>${pFimFmt}</strong> (${fatFim}) = <strong>${brl(saldo2027)}</strong>
+            </div>
+          `;
+        }
+      }
 
       document.getElementById("f_preview").innerHTML = `
         <div style="font-size:17px; font-weight:800; color:#34d399; margin-bottom:4px;">
@@ -2911,8 +2964,9 @@
         </div>
         • Cálculo: Valor Total <strong>${brl(vmt)}</strong> ÷ <strong>${totSel}</strong> = <strong>${brl(vpMinha)}/mês</strong>
         ${vmtRaw !== "" && vmt !== vt ? `<br>• No cartão: ${totSel}x de ${brl(vpCartao)} (Total ${brl(vt)})` : ""}<br>
-        • Faturas: <strong>${fat}</strong> → <strong>${fatFim}</strong>
+        • Período da compra: <strong>${fat}</strong> → <strong>${fatFim}</strong>
         <span class="badge ${anoFim >= 2028 ? 'b-purple' : 'b-blue'}" style="margin-left:4px;">Até ${anoFim}</span>
+        ${extra2027Html}
       `;
     }
 
@@ -2944,20 +2998,47 @@
       const vpCartao = Math.round((vt / tot) * 100) / 100;
       const vpMinha = Math.round((vmt / tot) * 100) / 100;
       const cartaoSel = document.getElementById("f_cartao").value;
-      const fatIni = document.getElementById("f_fatura").value;
-      const fatFim = idxToComp(compToIdx(fatIni) + (tot - 1));
+      const fatIniEscolhida = document.getElementById("f_fatura").value;
+      const idxIni = compToIdx(fatIniEscolhida);
+      const idxFim = idxIni + (tot - 1);
+      const fatFim = idxToComp(idxFim);
+      const idxJan27 = compToIdx("Janeiro 2027");
+      const cortarEm2027 = (idxIni < idxJan27) && (document.getElementById("f_corte_2027")?.value !== "0");
+
+      let parcelaInicialEnvio = 1;
+      let primeiraFaturaEnvio = fatIniEscolhida;
+      const linhasResumoConfirm = [
+        ["Compra", desc],
+        ["Plano Total", `${tot}x de ${brl(vpMinha)} (Total ${brl(vmt)})`],
+        ["Cartão / Cat.", `${cartaoSel} • ${catEscolhida}`],
+        ["Período Original", `${fatIniEscolhida} → ${fatFim}`]
+      ];
+
+      if (cortarEm2027) {
+        const qtdPassadas26 = idxJan27 - idxIni;
+        const qtdRest27 = tot - qtdPassadas26;
+        if (qtdRest27 <= 0) {
+          toast(`⚠️ Essa compra de ${tot}x iniciada em ${fatIniEscolhida} já terminou em ${fatFim} (não chega em 2027).`);
+          return;
+        }
+        parcelaInicialEnvio = qtdPassadas26 + 1;
+        primeiraFaturaEnvio = "Janeiro 2027";
+        const pIniFmt = String(parcelaInicialEnvio).padStart(2, "0") + "/" + String(tot).padStart(2, "0");
+        const pFimFmt = String(tot).padStart(2, "0") + "/" + String(tot).padStart(2, "0");
+        linhasResumoConfirm.push([
+          "Lançado em 2027+",
+          `${qtdRest27}x (${pIniFmt} em Jan/27 → ${pFimFmt} em ${fatFim})`
+        ]);
+      }
 
       const ok = await pedirConfirmacaoModal({
         icone: "🚀",
         tom: "primary",
         titulo: "Confirmar Nova Compra?",
-        subtitulo: "Deseja criar este lançamento parcelado na planilha?",
-        linhas: [
-          ["Compra", desc],
-          ["Parcelas", `${tot}x de ${brl(vpMinha)} (Total ${brl(vmt)})`],
-          ["Cartão / Cat.", `${cartaoSel} • ${catEscolhida}`],
-          ["Período", `${fatIni} → ${fatFim}`]
-        ],
+        subtitulo: cortarEm2027
+          ? "As parcelas de 2026 serão ignoradas e somente as parcelas de 2027 em diante serão gravadas:"
+          : "Deseja criar este lançamento parcelado na planilha?",
+        linhas: linhasResumoConfirm,
         textoConfirmar: "Sim, Lançar"
       });
       if (!ok) return;
@@ -2976,8 +3057,8 @@
         valorParcelaCartao: vpCartao,
         minhaParteParcela: vmtRaw !== "" ? vpMinha : "",
         totalParcelas: tot,
-        parcelaInicial: 1,
-        primeiraFatura: fatIni,
+        parcelaInicial: parcelaInicialEnvio,
+        primeiraFatura: primeiraFaturaEnvio,
         statusInicial: document.getElementById("f_status").value
       };
 
@@ -3340,11 +3421,13 @@
     function simularNovaCompraLocal(payload) {
       const vp = payload.valorParcelaCartao;
       const vm = payload.minhaParteParcela !== "" ? parseFloat(payload.minhaParteParcela) : vp;
+      const pIni = Math.max(1, parseInt(payload.parcelaInicial || 1, 10));
       const sIdx = compToIdx(payload.primeiraFatura);
-      const eIdx = sIdx + (payload.totalParcelas - 1);
+      const trueFirstIdx = sIdx - (pIni - 1);
+      const eIdx = sIdx + (payload.totalParcelas - pIni);
       const id = "CMP-" + String(STATE.parcelamentos.length + 1).padStart(3, "0");
-      for (let p = 1; p <= payload.totalParcelas; p++) {
-        const cIdx = sIdx + (p - 1);
+      for (let p = pIni; p <= payload.totalParcelas; p++) {
+        const cIdx = sIdx + (p - pIni);
         STATE.parcelas.push({
           rowIndex: STATE.parcelas.length + 2, idCompra: id, descricao: payload.descricao,
           competencia: idxToComp(cIdx), anoFatura: Math.floor(cIdx / 12), dataCompra: payload.dataCompra,
