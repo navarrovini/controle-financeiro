@@ -784,6 +784,23 @@
       font-size: 12px;
     }
     .det-parc-row:last-child { border-bottom: none; }
+    .color-chip-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
+    }
+    .color-chip-btn {
+      padding: 8px 6px; border-radius: 11px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #cbd5e1; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; text-align: center;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .color-chip-btn.active {
+      border: 2px solid #a5b4fc;
+      background: rgba(99, 102, 241, 0.24);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
+    }
   </style>
 </head>
 <body class="app-locked">
@@ -924,8 +941,9 @@
       </div>
 
       <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin:2px 2px 9px 2px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin:2px 2px 9px 2px;">
           <h3 style="margin:0; font-size:14px; font-weight:800; color:#f1f5f9;">💳 Meus Cartões, PIX & Fatura do Mês</h3>
+          <button type="button" class="edit-tap" onclick="abrirModalNovoCartao()">➕ Cartão</button>
         </div>
         <div class="cards-carousel" id="listaCartoesResumo"></div>
       </div>
@@ -1365,6 +1383,52 @@
         </div>
         <button type="button" class="btn-full" id="btnSalvarEdGanho" onclick="salvarEdicaoGanho()">💾 Salvar Alterações do Ganho</button>
         <button type="button" class="btn-danger-outline" onclick="excluirLancamentoEmEdicao('ganho')">🗑️ Excluir Ganho</button>
+      </div>
+
+      <!-- BLOCO 4: EDITAR / ADICIONAR CARTÃO DE CRÉDITO -->
+      <div id="editFormCartao" style="display:none;">
+        <input type="hidden" id="ed_card_modo" value="editar">
+        <input type="hidden" id="ed_card_row" value="0">
+        <input type="hidden" id="ed_card_orig" value="">
+        <input type="hidden" id="ed_card_cor" value="">
+
+        <div class="field">
+          <label>Nome do Cartão *</label>
+          <input type="text" id="ed_card_nome" placeholder="Ex.: Cartão Principal, Black, Gold...">
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Limite Total (R$) *</label>
+            <input type="number" id="ed_card_limite" inputmode="decimal" step="0.01" placeholder="Ex: 5000,00">
+          </div>
+          <div class="field">
+            <label>Dia de Vencimento *</label>
+            <input type="number" id="ed_card_venc" inputmode="numeric" min="1" max="31" placeholder="Ex: 10">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Dia de Fechamento / Melhor Dia ou Obs. (Opcional)</label>
+          <input type="text" id="ed_card_fech" placeholder="Ex.: 03 (vira Fecha dia 03) ou texto livre">
+        </div>
+
+        <div class="field">
+          <label>Cor Visual do Cartão na Página Inicial</label>
+          <div class="color-chip-grid" id="gridCoresCartao">
+            <button type="button" class="color-chip-btn" data-cor="" onclick="selecionarCorCartaoModal('')">✨ Padrão</button>
+            <button type="button" class="color-chip-btn" data-cor="grafite" onclick="selecionarCorCartaoModal('grafite')">⚫ Grafite</button>
+            <button type="button" class="color-chip-btn" data-cor="laranja" onclick="selecionarCorCartaoModal('laranja')">🟠 Laranja</button>
+            <button type="button" class="color-chip-btn" data-cor="roxo" onclick="selecionarCorCartaoModal('roxo')">🟣 Roxo</button>
+            <button type="button" class="color-chip-btn" data-cor="vermelho" onclick="selecionarCorCartaoModal('vermelho')">🔴 Vermelho</button>
+            <button type="button" class="color-chip-btn" data-cor="azul" onclick="selecionarCorCartaoModal('azul')">🔵 Azul</button>
+            <button type="button" class="color-chip-btn" data-cor="verde" onclick="selecionarCorCartaoModal('verde')">🟢 Verde</button>
+            <button type="button" class="color-chip-btn" data-cor="dourado" onclick="selecionarCorCartaoModal('dourado')">🟡 Dourado</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-full" id="btnSalvarEdCartao" onclick="salvarCartaoModal()">💾 Salvar Alterações do Cartão</button>
+        <button type="button" class="btn-danger-outline" id="btnExcluirEdCartao" onclick="excluirCartaoModal()">🗑️ Excluir Cartão da Planilha</button>
       </div>
     </div>
   </div>
@@ -2513,18 +2577,28 @@
           })
         : [];
 
+      const MAPA_TEMAS_CARTAO = {
+        grafite:  { ico: "⚫", bg: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)", corVenc: "#94a3b8", corLivre: "#34d399" },
+        laranja:  { ico: "🟠", bg: "linear-gradient(135deg, #9a3412 0%, #431407 100%)", corVenc: "#fed7aa", corLivre: "#fde68a" },
+        roxo:     { ico: "🟣", bg: "linear-gradient(135deg, #6b21a8 0%, #3b0764 100%)", corVenc: "#e9d5ff", corLivre: "#d8b4fe" },
+        vermelho: { ico: "🔴", bg: "linear-gradient(135deg, #b91c1c 0%, #450a0a 100%)", corVenc: "#fecaca", corLivre: "#fca5a5" },
+        azul:     { ico: "🔵", bg: "linear-gradient(135deg, #1d4ed8 0%, #1e1b4b 100%)", corVenc: "#bfdbfe", corLivre: "#7dd3fc" },
+        verde:    { ico: "🟢", bg: "linear-gradient(135deg, #065f46 0%, #022c22 100%)", corVenc: "#a7f3d0", corLivre: "#6ee7b7" },
+        dourado:  { ico: "🟡", bg: "linear-gradient(135deg, #854d0e 0%, #422006 100%)", corVenc: "#fef08a", corLivre: "#fde047" }
+      };
       const PALETA_CARTOES = [
-        { ico: "⚫", bg: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)", corVenc: "#94a3b8", corLivre: "#34d399" },
-        { ico: "🟠", bg: "linear-gradient(135deg, #9a3412 0%, #431407 100%)", corVenc: "#fed7aa", corLivre: "#fde68a" },
-        { ico: "🟣", bg: "linear-gradient(135deg, #6b21a8 0%, #3b0764 100%)", corVenc: "#e9d5ff", corLivre: "#d8b4fe" },
-        { ico: "🔴", bg: "linear-gradient(135deg, #b91c1c 0%, #450a0a 100%)", corVenc: "#fecaca", corLivre: "#fca5a5" },
-        { ico: "🔵", bg: "linear-gradient(135deg, #1d4ed8 0%, #1e1b4b 100%)", corVenc: "#bfdbfe", corLivre: "#7dd3fc" },
-        { ico: "🟢", bg: "linear-gradient(135deg, #065f46 0%, #022c22 100%)", corVenc: "#a7f3d0", corLivre: "#6ee7b7" }
+        MAPA_TEMAS_CARTAO.grafite,
+        MAPA_TEMAS_CARTAO.laranja,
+        MAPA_TEMAS_CARTAO.roxo,
+        MAPA_TEMAS_CARTAO.vermelho,
+        MAPA_TEMAS_CARTAO.azul,
+        MAPA_TEMAS_CARTAO.verde
       ];
 
       const htmlCartoes = cartoesBase.map((c, idxCard) => {
         const fatMes = porCartaoMes[c.cartao] || 0;
-        const t = PALETA_CARTOES[idxCard % PALETA_CARTOES.length];
+        const chaveCor = String(c.cor || "").trim().toLowerCase();
+        const t = MAPA_TEMAS_CARTAO[chaveCor] || PALETA_CARTOES[idxCard % PALETA_CARTOES.length];
         const lim = Number(c.limite) || 0;
         const emAb = (c.emAberto !== undefined && c.emAberto !== null) ? Number(c.emAberto) : (abertoPorCartao[c.cartao] || 0);
         const livre = (c.disponivel !== undefined && c.disponivel !== null && Number(c.limite) > 0)
@@ -2541,8 +2615,9 @@
             <div style="font-size:18px; font-weight:800; margin:8px 0 3px 0; font-variant-numeric:tabular-nums;">
               ${brl(fatMes)}
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; font-weight:600; color:${t.corLivre}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-              <span>Livre: ${brl(livre)}</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; font-size:10.5px; font-weight:600; color:${t.corLivre}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              <span style="overflow:hidden; text-overflow:ellipsis;">Livre: ${brl(livre)}</span>
+              ${c.fechamento ? `<span style="opacity:0.85; font-size:9.8px; flex-shrink:0;">${textoSeguroHtml(c.fechamento)}</span>` : ""}
             </div>
           </div>
         `;
@@ -3701,17 +3776,41 @@
       const parcsCard = STATE.parcelas.filter(p => p.competencia === m.competencia && p.cartao === card.cartao);
       const totMes = parcsCard.reduce((s, p) => s + (Number(p.minhaParte) || 0), 0);
 
+      const emAbertoCard = (card.emAberto !== undefined && card.emAberto !== null)
+        ? Number(card.emAberto)
+        : STATE.parcelas.filter(p => p.cartao === card.cartao && p.status !== "Paga").reduce((s, p) => s + (Number(p.valorCartao || p.minhaParte) || 0), 0);
+      const dispCard = (card.disponivel !== undefined && card.disponivel !== null && Number(card.limite) > 0)
+        ? Number(card.disponivel)
+        : Math.max(0, (Number(card.limite) || 0) - emAbertoCard);
+
       document.getElementById("detCompraTitulo").textContent = "💳 " + card.cartao;
       document.getElementById("detCompraBadgesTopo").innerHTML = `
         <span class="badge b-blue">${textoSeguroHtml(m.competencia)}</span>
-        <span class="badge b-purple">${textoSeguroHtml(card.vencimento || "")}</span>
+        <span class="badge b-purple">${textoSeguroHtml(card.vencimento || "Sem venc.")}</span>
+        ${card.fechamento ? `<span class="badge b-green">${textoSeguroHtml(card.fechamento)}</span>` : ""}
       `;
       document.getElementById("detCompraCorpo").innerHTML = `
         <div class="det-hero-box">
-          <span style="font-size:11.5px; font-weight:700; color:#cbd5e1; text-transform:uppercase;">Fatura do Mês (Sua Parte)</span>
+          <span style="font-size:11.5px; font-weight:700; color:#cbd5e1; text-transform:uppercase;">Fatura de ${textoSeguroHtml(m.competencia)} (Sua Parte)</span>
           <div style="font-size:26px; font-weight:800; color:#f8fafc; margin:4px 0;">${brl(totMes)}</div>
-          <div style="font-size:12px; color:var(--muted);">Limite Total: <strong style="color:#e2e8f0;">${brl(card.limite)}</strong> • Livre: <strong style="color:#34d399;">${brl(card.disponivel)}</strong></div>
+          <div style="font-size:12px; color:var(--muted);">
+            Limite Total: <strong style="color:#e2e8f0;">${brl(card.limite)}</strong> •
+            Em Aberto: <strong style="color:#fbbf24;">${brl(emAbertoCard)}</strong> •
+            Livre: <strong style="color:#34d399;">${brl(dispCard)}</strong>
+          </div>
         </div>
+
+        <div class="det-info-grid">
+          <div class="det-info-cell">
+            <span>📅 Vencimento</span>
+            <strong>${textoSeguroHtml(card.vencimento || "-")}</strong>
+          </div>
+          <div class="det-info-cell">
+            <span>🗓️ Fechamento / Obs.</span>
+            <strong>${textoSeguroHtml(card.fechamento || "Não definido")}</strong>
+          </div>
+        </div>
+
         <div style="font-size:12px; font-weight:800; color:#cbd5e1; margin:2px 2px 7px 2px;">📋 Compras neste cartão em ${textoSeguroHtml(m.competencia)} (${parcsCard.length})</div>
         <div class="det-timeline-box">
           ${parcsCard.map(p => `
@@ -3724,7 +3823,11 @@
             </div>
           `).join("") || `<div style="text-align:center; padding:16px 8px; color:var(--muted); font-size:12px;">Nenhuma parcela neste cartão em ${textoSeguroHtml(m.competencia)}.</div>`}
         </div>
-        <button type="button" class="btn-secondary" onclick="fecharDetalheCompra()">Fechar</button>
+
+        <div style="display:grid; grid-template-columns:1fr 1.35fr; gap:10px;">
+          <button type="button" class="btn-secondary" onclick="fecharDetalheCompra()">Fechar</button>
+          <button type="button" class="btn-full" onclick="fecharDetalheCompra(); abrirModalEditarCartao(${idxCard})">✏️ Editar Cartão</button>
+        </div>
       `;
       document.getElementById("detalheCompraBackdrop").classList.add("open");
     }
@@ -3764,6 +3867,7 @@
       document.getElementById("editFormCompra").style.display = "block";
       document.getElementById("editFormFixa").style.display = "none";
       document.getElementById("editFormGanho").style.display = "none";
+      document.getElementById("editFormCartao").style.display = "none";
 
       document.getElementById("ed_c_id").value = pm.id;
       document.getElementById("ed_c_desc").value = pm.descricao || "";
@@ -3924,6 +4028,7 @@
       document.getElementById("editFormCompra").style.display = "none";
       document.getElementById("editFormFixa").style.display = "block";
       document.getElementById("editFormGanho").style.display = "none";
+      document.getElementById("editFormCartao").style.display = "none";
 
       document.getElementById("ed_fx_row").value = String(fx.rowIndex);
       document.getElementById("ed_fx_desc").value = fx.descricao || "";
@@ -4033,6 +4138,7 @@
       document.getElementById("editFormCompra").style.display = "none";
       document.getElementById("editFormFixa").style.display = "none";
       document.getElementById("editFormGanho").style.display = "block";
+      document.getElementById("editFormCartao").style.display = "none";
 
       document.getElementById("ed_gn_row").value = String(gn.rowIndex);
       document.getElementById("ed_gn_desc").value = gn.descricao || "";
@@ -4175,6 +4281,179 @@
         toast("✅ Lançamento excluído!");
       } catch (err) {
         toast("❌ Erro ao excluir: " + err.message);
+      }
+    }
+
+    // ===================== EDIÇÃO, CRIAÇÃO E EXCLUSÃO DE CARTÕES =====================
+    function selecionarCorCartaoModal(cor) {
+      const limpa = String(cor || "").trim().toLowerCase();
+      document.getElementById("ed_card_cor").value = limpa;
+      document.querySelectorAll("#gridCoresCartao .color-chip-btn").forEach(btn => {
+        btn.classList.toggle("active", (btn.getAttribute("data-cor") || "") === limpa);
+      });
+    }
+
+    function extrairNumeroDiaTexto(txt) {
+      const m = String(txt || "").match(/(\d{1,2})/);
+      return m ? String(parseInt(m[1], 10)) : "";
+    }
+
+    function abrirModalEditarCartao(idxCard) {
+      const cartoesBase = Array.isArray(STATE.cartoes)
+        ? STATE.cartoes.filter(c => {
+            const nm = String(c.cartao || "").trim();
+            return nm !== "" && nm.toUpperCase() !== "PIX";
+          })
+        : [];
+      const card = cartoesBase[idxCard];
+      if (!card) { toast("⚠️ Cartão não encontrado."); return; }
+
+      document.getElementById("editModalTitle").textContent = "✏️ Editar Cartão";
+      document.getElementById("editFormCompra").style.display = "none";
+      document.getElementById("editFormFixa").style.display = "none";
+      document.getElementById("editFormGanho").style.display = "none";
+      document.getElementById("editFormCartao").style.display = "block";
+
+      document.getElementById("ed_card_modo").value = "editar";
+      document.getElementById("ed_card_row").value = String(card.rowIndex || (3 + idxCard));
+      document.getElementById("ed_card_orig").value = card.cartao || "";
+      document.getElementById("ed_card_nome").value = card.cartao || "";
+      document.getElementById("ed_card_limite").value = Number(card.limite || 0).toFixed(2);
+      document.getElementById("ed_card_venc").value = extrairNumeroDiaTexto(card.vencimento) || "10";
+
+      const fechRaw = String(card.fechamento || "").trim();
+      const soDiaFech = /^fecha\s+dia\s+\d{1,2}$/i.test(fechRaw) ? extrairNumeroDiaTexto(fechRaw) : fechRaw;
+      document.getElementById("ed_card_fech").value = soDiaFech;
+
+      selecionarCorCartaoModal(card.cor || "");
+      document.getElementById("btnSalvarEdCartao").textContent = "💾 Salvar Alterações do Cartão";
+      document.getElementById("btnExcluirEdCartao").style.display = "block";
+      document.getElementById("editModalBackdrop").classList.add("open");
+    }
+
+    function abrirModalNovoCartao() {
+      document.getElementById("editModalTitle").textContent = "➕ Adicionar Novo Cartão";
+      document.getElementById("editFormCompra").style.display = "none";
+      document.getElementById("editFormFixa").style.display = "none";
+      document.getElementById("editFormGanho").style.display = "none";
+      document.getElementById("editFormCartao").style.display = "block";
+
+      document.getElementById("ed_card_modo").value = "novo";
+      document.getElementById("ed_card_row").value = "0";
+      document.getElementById("ed_card_orig").value = "";
+      document.getElementById("ed_card_nome").value = "";
+      document.getElementById("ed_card_limite").value = "";
+      document.getElementById("ed_card_venc").value = "10";
+      document.getElementById("ed_card_fech").value = "";
+
+      selecionarCorCartaoModal("");
+      document.getElementById("btnSalvarEdCartao").textContent = "➕ Salvar Novo Cartão";
+      document.getElementById("btnExcluirEdCartao").style.display = "none";
+      document.getElementById("editModalBackdrop").classList.add("open");
+    }
+
+    async function salvarCartaoModal() {
+      const modo = document.getElementById("ed_card_modo").value;
+      const rowIndex = parseInt(document.getElementById("ed_card_row").value || "0", 10);
+      const cartaoOriginal = document.getElementById("ed_card_orig").value.trim();
+      const nomeCartao = document.getElementById("ed_card_nome").value.trim();
+      const limite = parseFloat(document.getElementById("ed_card_limite").value || "0");
+      const diaVenc = document.getElementById("ed_card_venc").value.trim();
+      const diaFech = document.getElementById("ed_card_fech").value.trim();
+      const cor = document.getElementById("ed_card_cor").value.trim();
+
+      if (!nomeCartao) { toast("⚠️ Informe o nome do cartão."); document.getElementById("ed_card_nome").focus(); return; }
+      if (isNaN(limite) || limite < 0) { toast("⚠️ Informe um limite válido."); document.getElementById("ed_card_limite").focus(); return; }
+      if (!diaVenc) { toast("⚠️ Informe o dia de vencimento."); document.getElementById("ed_card_venc").focus(); return; }
+
+      const cfg = lerConfig();
+      if (!cfg.url) { toast("⚠️ Conecte a planilha em Ajustes primeiro."); return; }
+
+      const rotulosCor = {
+        "": "Padrão Automático",
+        grafite: "⚫ Grafite",
+        laranja: "🟠 Laranja",
+        roxo: "🟣 Roxo",
+        vermelho: "🔴 Vermelho",
+        azul: "🔵 Azul",
+        verde: "🟢 Verde",
+        dourado: "🟡 Dourado"
+      };
+      const vencFmt = /^\d{1,2}$/.test(diaVenc) ? ("Dia " + diaVenc.padStart(2, "0")) : diaVenc;
+      const fechFmt = !diaFech ? "Não definido" : (/^\d{1,2}$/.test(diaFech) ? ("Fecha dia " + diaFech.padStart(2, "0")) : diaFech);
+
+      const ok = await pedirConfirmacaoModal({
+        icone: "💳",
+        tom: "primary",
+        titulo: modo === "novo" ? "Confirmar Novo Cartão?" : "Confirmar Alteração do Cartão?",
+        subtitulo: modo === "novo"
+          ? "Deseja cadastrar este novo cartão na planilha?"
+          : "Deseja atualizar os dados deste cartão na planilha?",
+        linhas: [
+          ["Cartão", (modo === "editar" && cartaoOriginal && cartaoOriginal !== nomeCartao) ? `${cartaoOriginal} → ${nomeCartao}` : nomeCartao],
+          ["Limite Total", brl(limite)],
+          ["Vencimento", vencFmt],
+          ["Fechamento / Obs.", fechFmt],
+          ["Cor Visual", rotulosCor[cor] || "Padrão"]
+        ],
+        textoConfirmar: modo === "novo" ? "Sim, Adicionar" : "Sim, Salvar"
+      });
+      if (!ok) return;
+
+      const btn = document.getElementById("btnSalvarEdCartao");
+      btn.disabled = true;
+      toast(modo === "novo" ? "⏳ Adicionando cartão na planilha..." : "⏳ Atualizando cartão na planilha...");
+
+      try {
+        const acao = modo === "novo" ? "novoCartao" : "editarCartao";
+        const res = await chamarApi(acao, {
+          rowIndex: rowIndex,
+          cartaoOriginal: cartaoOriginal,
+          nomeCartao: nomeCartao,
+          limite: limite,
+          diaVencimento: diaVenc,
+          diaFechamento: diaFech,
+          cor: cor
+        });
+        aplicarEstado(res.dados, false, false);
+        fecharModalEdicao();
+        toast(modo === "novo" ? "✅ Novo cartão adicionado!" : "✅ Dados do cartão atualizados!");
+      } catch (err) {
+        toast("❌ Erro: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function excluirCartaoModal() {
+      const rowIndex = parseInt(document.getElementById("ed_card_row").value || "0", 10);
+      const cartaoOriginal = document.getElementById("ed_card_orig").value.trim();
+      const limite = parseFloat(document.getElementById("ed_card_limite").value || "0");
+
+      const ok = await pedirConfirmacaoModal({
+        icone: "🗑️",
+        tom: "danger",
+        titulo: "Excluir Cartão da Planilha?",
+        subtitulo: "O cadastro deste cartão será removido da aba de cartões:",
+        linhas: [
+          ["Cartão", cartaoOriginal || "-"],
+          ["Limite", brl(limite)]
+        ],
+        textoConfirmar: "Sim, Excluir"
+      });
+      if (!ok) return;
+
+      toast("🗑️ Removendo cartão da planilha...");
+      try {
+        const res = await chamarApi("excluirCartao", {
+          rowIndex: rowIndex,
+          cartaoOriginal: cartaoOriginal
+        });
+        if (res && res.dados) aplicarEstado(res.dados, false, false);
+        fecharModalEdicao();
+        toast("✅ Cartão removido!");
+      } catch (err) {
+        toast("❌ Erro ao excluir cartão: " + err.message);
       }
     }
 
