@@ -802,209 +802,440 @@
       box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
     }
 
-    /* ===================== MODO COMPUTADOR / DESKTOP WIDESCREEN (>= 960px) ===================== */
+    /* ===================== FRONT-END EXCLUSIVO DE COMPUTADOR — EXECUTIVO BI (>= 960px) ===================== */
+    /* No iPhone (< 960px), todos os elementos exclusivos de Desktop ficam 100% ocultos e o layout Mobile não muda 1 pixel! */
+    .desktop-sidebar,
+    .desktop-topbar,
+    .view-desk-only {
+      display: none;
+    }
+
+    body.app-locked .desktop-app-layout {
+      filter: blur(22px);
+      opacity: 0;
+      pointer-events: none !important;
+      user-select: none;
+    }
+
     @media (min-width: 960px) {
-      .ios-header {
-        padding: 16px 32px 30px 32px;
-        margin-bottom: -14px;
-      }
-      .ios-header-inner {
-        max-width: 1320px;
-        margin: 0 auto;
-      }
-      .header-title h1 {
-        font-size: 20.5px;
-      }
-      .icon-btn {
-        height: 38px;
-        padding: 0 15px;
-        font-size: 13px;
+      /* Oculta cabeçalho mobile e barra flutuante inferior mobile no Computador */
+      .ios-header,
+      .tabbar-wrap {
+        display: none !important;
       }
 
-      /* Menu Flutuante sobe para o Topo Central estilo Barra Desktop (nunca some ao rolar) */
-      .tabbar-wrap {
-        top: 12px;
-        bottom: auto;
-        left: 50%;
-        right: auto;
-        width: 560px;
-        max-width: calc(100vw - 440px);
-        margin: 0;
-        transform: translateX(-50%) !important;
-        opacity: 1 !important;
-        z-index: 65;
+      /* Oculta a view-resumo mobile quando estiver no Desktop (substituída pelo Painel Executivo 360°) */
+      #view-resumo {
+        display: none !important;
       }
-      .tabbar {
-        padding: 5px;
-        pointer-events: auto !important;
+
+      .desktop-app-layout {
+        display: grid;
+        grid-template-columns: 252px minmax(0, 1fr);
+        min-height: 100vh;
+        align-items: start;
       }
-      .tab-pill-indicator {
-        top: 5px; bottom: 5px; left: 5px;
-        width: calc((100% - 10px) / 5);
+
+      /* SIDEBAR LATERAL ESQUERDA (OPÇÃO 1) */
+      .desktop-sidebar {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        padding: 20px 16px;
+        background: #0c1222;
+        border-right: 1px solid rgba(148, 163, 184, 0.14);
+        z-index: 45;
       }
-      .tab-item {
-        flex-direction: row;
-        gap: 7px;
-        padding: 9px 6px;
+      .desk-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 2px 6px;
+      }
+      .desk-brand-ico {
+        font-size: 23px;
+        line-height: 1;
+      }
+      .desk-brand-title {
+        font-size: 15.5px;
+        font-weight: 800;
+        color: #f8fafc;
+        letter-spacing: -0.3px;
+      }
+      .desk-brand-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #34d399;
+        margin-top: 2px;
+      }
+      .desk-profile-box {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(168, 85, 247, 0.10));
+        border: 1px solid rgba(129, 140, 248, 0.28);
+        border-radius: 14px;
+        padding: 11px 12px;
+        font-size: 12px;
+      }
+      .desk-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .desk-nav-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #cbd5e1;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.18s ease;
+      }
+      .desk-nav-btn:hover {
+        background: rgba(148, 163, 184, 0.10);
+        color: #ffffff;
+      }
+      .desk-nav-btn.active {
+        background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+        border-color: rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+        font-weight: 800;
+        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.38);
+      }
+      .desk-nav-pill {
+        background: rgba(15, 23, 42, 0.65);
+        color: #e2e8f0;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+      }
+      .desk-cta-launch {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 13px;
+        border: none;
+        background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 8px 22px rgba(16, 185, 129, 0.32);
+        transition: transform 0.12s ease, opacity 0.15s ease;
+      }
+      .desk-cta-launch:hover { opacity: 0.94; }
+      .desk-cta-launch:active { transform: scale(0.98); }
+
+      /* COLUNA PRINCIPAL DESKTOP + TOPBAR */
+      .desktop-main-col {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .desktop-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 15px 28px;
+        background: rgba(9, 13, 22, 0.86);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+        position: sticky;
+        top: 0;
+        z-index: 35;
+      }
+      .desk-month-bar {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #12192b;
+        border: 1px solid rgba(129, 140, 248, 0.28);
+        padding: 5px 8px;
+        border-radius: 13px;
+      }
+      .desk-m-btn {
+        background: #19233a;
+        border: none;
+        color: #f8fafc;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .desk-m-btn:hover { background: rgba(99, 102, 241, 0.28); }
+      .desk-top-act {
+        background: #151e34;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        color: #e2e8f0;
+        height: 38px;
+        padding: 0 13px;
+        border-radius: 11px;
         font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
       }
-      .tab-item .emo {
-        font-size: 16px;
-        line-height: 18px;
-      }
-      .tab-lbl {
-        opacity: 1 !important;
-        max-height: 20px !important;
-        line-height: 16px;
+      .desk-top-act:hover {
+        border-color: rgba(129, 140, 248, 0.48);
+        color: #ffffff;
       }
 
       main {
-        max-width: 1360px;
-        padding: 22px 32px 64px 32px;
+        max-width: 1440px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 22px 28px 56px 28px;
       }
 
-      /* ABA 1: RESUMO EM PAINEL WIDESCREEN DE 2 COLUNAS ALINHADAS */
-      #view-resumo.active {
+      .view-desk-only.active {
+        display: block;
+        animation: fadeIn 0.18s ease-out;
+      }
+
+      /* PAINEL EXECUTIVO 360° (OPÇÃO 1 + TABELA DA OPÇÃO 2) */
+      .bi-kpi-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-        gap: 18px 24px;
-        align-items: start;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 18px;
       }
-      #view-resumo > .month-switcher {
-        grid-column: 1 / -1;
-        max-width: 460px;
-        margin: 0 0 2px 0;
-      }
-      #view-resumo > .hero-card {
-        grid-column: 1;
-        grid-row: 2;
-        margin-bottom: 0;
-        padding: 22px 24px;
-        align-self: stretch;
+      .bi-kpi-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 17px 18px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
       }
-      .hero-balance {
-        font-size: 36px;
-        margin: 6px 0 16px 0;
+      .bi-kpi-card.hero {
+        background: linear-gradient(145deg, #1b1f4a 0%, #12192b 65%, #1e1338 100%);
+        border-color: rgba(129, 140, 248, 0.34);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
       }
-      .hm-item span { font-size: 11.5px; }
-      .hm-item strong { font-size: 16px; }
-
-      #view-resumo > .grid-2 {
-        grid-column: 2;
-        grid-row: 2;
-        margin-bottom: 0;
-        gap: 16px;
-        align-self: stretch;
-      }
-      #view-resumo > .grid-2 .mini-card {
-        padding: 20px 20px;
+      .bi-kpi-lbl {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.45px;
+        color: #94a3b8;
         display: flex;
-        flex-direction: column;
-        justify-content: center;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
       }
-      #view-resumo > .grid-2 .mini-card .lbl { font-size: 12px; }
-      #view-resumo > .grid-2 .mini-card .val { font-size: 25px; margin: 7px 0 5px 0; }
-      #view-resumo > .grid-2 .mini-card .sub { font-size: 12px; }
-
-      #view-resumo > .card {
-        grid-column: 1;
-        grid-row: 3;
-        margin-bottom: 0;
-        padding: 20px 22px;
+      .bi-kpi-card.hero .bi-kpi-lbl { color: #c7d2fe; }
+      .bi-kpi-val {
+        font-size: 26px;
+        font-weight: 800;
+        margin: 7px 0 5px 0;
+        letter-spacing: -0.5px;
+        font-variant-numeric: tabular-nums;
       }
-      .chart-box-resumo {
-        height: 275px !important;
-      }
-
-      #view-resumo > div:last-child {
-        grid-column: 2;
-        grid-row: 3;
-      }
-      .cards-carousel {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-        margin-bottom: 0;
-      }
-      .credit-card-ui {
-        padding: 16px 17px;
-        border-radius: 19px;
+      .bi-kpi-sub {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
       }
 
-      /* ABA 2: FATURA DO MÊS AMPLA */
-      #view-fatura > .month-switcher {
-        max-width: 460px;
+      .bi-charts-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 18px;
+        margin-bottom: 18px;
       }
-      #view-fatura #listaItensMes {
-        padding: 18px 24px;
+      .bi-mid-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 18px;
+        margin-bottom: 18px;
       }
-      .item-row {
-        padding: 13px 10px;
-        border-radius: 12px;
-        transition: background 0.15s ease;
+      .bi-panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px 20px;
       }
-      .item-row:hover {
-        background: rgba(99, 102, 241, 0.07);
-      }
-      .item-title { font-size: 15px; }
-      .item-val { font-size: 15.5px; }
-
-      /* ABA 3: LANÇAR OTIMIZADO PARA TECLADO E MOUSE */
-      #view-lancar {
-        max-width: 820px;
-        margin: 0 auto;
-      }
-      #view-lancar .card {
-        padding: 22px 26px;
-      }
-      .parc-btn-grid {
-        grid-template-columns: repeat(6, 1fr);
+      .bi-panel-hdr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
         gap: 10px;
+        margin-bottom: 14px;
       }
-      input, select {
-        font-size: 14.5px !important;
-        padding: 11px 13px;
+      .bi-panel-title {
+        font-size: 14.5px;
+        font-weight: 800;
+        color: #f8fafc;
+        margin: 0;
+      }
+      .bi-donut-wrap {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .bi-donut-canvas-box {
+        width: 162px;
+        height: 162px;
+        flex-shrink: 0;
+        position: relative;
+      }
+      .bi-donut-legend {
+        flex: 1;
+        min-width: 0;
+        max-height: 190px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .bi-leg-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 5px 0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+        font-size: 12px;
+      }
+      .bi-leg-row:last-child { border-bottom: none; }
+
+      .bi-budget-row {
+        margin-bottom: 12px;
+      }
+      .bi-budget-row:last-child { margin-bottom: 0; }
+      .bi-budget-track {
+        width: 100%;
+        height: 8px;
+        background: #0b101d;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 5px;
+      }
+      .bi-budget-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 0.28s ease;
       }
 
-      /* ABA 4: PARCELAS & CONSOLIDADO 2026 EM GRADE MULTI-COLUNAS */
-      #view-parcelas > .field {
-        max-width: 520px;
+      .bi-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
       }
+
+      /* TABELA GERAL DO MÊS & PARCELAMENTOS ATIVOS (DA OPÇÃO 2!) */
+      .bi-filter-chip {
+        padding: 7px 13px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: #162038;
+        color: #cbd5e1;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.16s ease;
+        white-space: nowrap;
+      }
+      .bi-filter-chip:hover {
+        border-color: rgba(129, 140, 248, 0.5);
+        color: #ffffff;
+      }
+      .bi-filter-chip.active {
+        background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+        border-color: rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(99, 102, 241, 0.42);
+      }
+      .bi-table-wrap {
+        overflow-x: auto;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.14);
+      }
+      .bi-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+      }
+      .bi-table th {
+        background: #162038;
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 11px 12px;
+        text-align: left;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        white-space: nowrap;
+      }
+      .bi-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+        vertical-align: middle;
+      }
+      .bi-table tbody tr {
+        cursor: pointer;
+        transition: background 0.14s ease;
+      }
+      .bi-table tbody tr:hover {
+        background: rgba(99, 102, 241, 0.09);
+      }
+      .bi-table .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .bi-table .ctr {
+        text-align: center;
+      }
+
+      /* Ajustes visuais das abas secundárias quando abertas dentro do Desktop */
+      #view-fatura > .month-switcher { display: none; }
+      #view-lancar { max-width: 820px; margin: 0 auto; }
+      #view-lancar .card { padding: 22px 26px; }
+      .parc-btn-grid { grid-template-columns: repeat(6, 1fr); gap: 10px; }
+      input, select { font-size: 14px !important; padding: 10px 13px; }
+      #view-parcelas > .field { max-width: 520px; }
       #listaParcelamentosMobile {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 15px;
         align-items: start;
       }
-      #listaParcelamentosMobile > .card {
-        margin-bottom: 0 !important;
-      }
+      #listaParcelamentosMobile > .card { margin-bottom: 0 !important; }
       #listaParcelamentosMobile > .cons26-card,
       #listaParcelamentosMobile > .cons26-table-card,
       #listaParcelamentosMobile > .cons26-subhdr,
-      #listaParcelamentosMobile > .parc-empty-card {
-        grid-column: 1 / -1;
-      }
-      .cons26-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 12px;
-      }
-
-      /* ABA 5: AJUSTES EM 2 COLUNAS */
+      #listaParcelamentosMobile > .parc-empty-card { grid-column: 1 / -1; }
+      .cons26-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
       #view-ajustes.active {
         display: grid;
         grid-template-columns: 1.2fr 1fr;
         gap: 20px;
         align-items: start;
       }
-      #view-ajustes > .card {
-        margin-bottom: 0;
-        padding: 20px 22px;
-      }
+      #view-ajustes > .card { margin-bottom: 0; padding: 20px 22px; }
 
-      /* MODAIS CENTRALIZADOS ESTILO JANELA DESKTOP */
       .edit-modal-backdrop,
       .detalhe-modal-backdrop {
         align-items: center;
@@ -1097,8 +1328,244 @@
     </div>
   </header>
 
-  <main>
-    <!-- Banner exibido apenas enquanto a URL do Apps Script não foi configurada -->
+  <div class="desktop-app-layout">
+    <!-- SIDEBAR LATERAL ESQUERDA — EXCLUSIVA COMPUTADOR (OPÇÃO 1) -->
+    <aside class="desktop-sidebar" id="desktopSidebar">
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="desk-brand">
+          <span class="desk-brand-ico">💎</span>
+          <div>
+            <div class="desk-brand-title">Controle <span style="color:#a5b4fc;">Financeiro</span></div>
+            <div class="desk-brand-status">
+              <span class="dot" id="deskSyncDot"></span>
+              <span id="deskSyncText">Conectado à Planilha</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="desk-profile-box">
+          <div style="font-size:10.5px; text-transform:uppercase; font-weight:800; color:#a5b4fc; letter-spacing:0.4px;" id="deskCicloLabel">Painel Executivo BI</div>
+          <div style="margin-top:4px; color:#cbd5e1;">📍 Mês: <strong style="color:#ffffff;" id="deskSideMesLabel">Carregando...</strong></div>
+        </div>
+
+        <nav class="desk-nav" id="desktopNavMenu">
+          <button type="button" class="desk-nav-btn active" data-desk-tab="resumo" onclick="abrirTab('resumo')">
+            <span>📊 Painel Executivo 360°</span>
+          </button>
+          <button type="button" class="desk-nav-btn" data-desk-tab="fatura" onclick="abrirTab('fatura')">
+            <span>🧾 Fatura & Lançamentos</span>
+            <span class="desk-nav-pill" id="deskBadgeFatura">0</span>
+          </button>
+          <button type="button" class="desk-nav-btn" data-desk-tab="parcelas" onclick="abrirTabParcelasAtivasDesktop()">
+            <span>💳 Parcelamentos</span>
+            <span class="desk-nav-pill" id="deskBadgeParcelas">0</span>
+          </button>
+          <button type="button" class="desk-nav-btn" data-desk-tab="orcamentos" onclick="abrirTab('orcamentos')">
+            <span>🎯 Metas & Orçamentos</span>
+          </button>
+          <button type="button" class="desk-nav-btn" data-desk-tab="retro2026" id="deskBtnConsolidado2026" style="display:none; color:#e9d5ff;" onclick="abrirConsolidado2026Direto()">
+            <span>🗂️ Consolidado 2026</span>
+          </button>
+          <button type="button" class="desk-nav-btn" data-desk-tab="ajustes" onclick="abrirTab('ajustes')">
+            <span>⚙️ Ajustes & Cartões</span>
+          </button>
+        </nav>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="desk-cta-launch" onclick="abrirTab('lancar')">
+          ＋ Lançar Nova Compra / Fixa
+        </button>
+      </div>
+    </aside>
+
+    <div class="desktop-main-col">
+      <!-- BARRA SUPERIOR DO PAINEL DE COMPUTADOR -->
+      <div class="desktop-topbar" id="desktopTopbar">
+        <div>
+          <div style="font-size:17px; font-weight:800; color:#f8fafc;" id="deskTopTitle">📊 Painel Executivo 360°</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:1px;" id="deskTopSub">Visão completa de gráficos, cartões, orçamentos e tabela filtrável</div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:9px;">
+          <div class="desk-month-bar">
+            <button type="button" class="desk-m-btn" onclick="trocarMes(-1)" title="Mês Anterior">◀</button>
+            <div style="min-width:138px; text-align:center; cursor:pointer; padding:0 6px;" onclick="irParaMesAtual()" title="Clique para voltar ao Mês Vigente">
+              <div style="font-size:13.5px; font-weight:800; color:#ffffff;" id="deskTopMesNome">Carregando...</div>
+              <div style="font-size:10.5px; font-weight:700; color:#6ee7b7;" id="deskTopMesTag">📍 Mês Vigente</div>
+            </div>
+            <button type="button" class="desk-m-btn" onclick="trocarMes(1)" title="Próximo Mês">▶</button>
+          </div>
+
+          <button type="button" class="desk-top-act" onclick="irParaMesAtual()" title="Ir para o Mês Vigente">
+            📍 <span id="deskBtnVigTxt">Vigente</span>
+          </button>
+          <button type="button" class="desk-top-act" onclick="quitarMesInteiro()" title="Marcar todas as contas deste mês como Pagas">
+            ✅ Quitar Mês
+          </button>
+          <button type="button" class="desk-top-act" id="deskBtnSync" onclick="sincronizarPlanilha(true)" title="Sincronizar com Google Sheets">
+            🔄 Sincronizar
+          </button>
+          <button type="button" class="desk-top-act" onclick="bloquearAplicativoAgora()" title="Trancar Cofre Agora">
+            🔒 Trancar
+          </button>
+        </div>
+      </div>
+
+      <main>
+        <!-- ======================= VIEW EXCLUSIVA COMPUTADOR: PAINEL EXECUTIVO 360° (OPÇÃO 1 + TABELA OPÇÃO 2) ======================= -->
+        <section id="view-bi-desktop" class="view-desk-only active">
+          <!-- 4 SUPER KPIs -->
+          <div class="bi-kpi-grid">
+            <div class="bi-kpi-card hero">
+              <div class="bi-kpi-lbl">
+                <span id="biLblSaldoMes">Saldo Livre</span>
+                <span class="badge b-green" id="biHeroBadge">📍 Vigente</span>
+              </div>
+              <div class="bi-kpi-val" id="biValSaldo">R$ 0,00</div>
+              <div class="bi-kpi-sub" style="color:#6ee7b7;" id="biSubGanhos">💰 Ganhos: R$ 0,00</div>
+            </div>
+
+            <div class="bi-kpi-card">
+              <div class="bi-kpi-lbl">
+                <span>Saídas Totais do Mês</span>
+                <span>💸</span>
+              </div>
+              <div class="bi-kpi-val" style="color:#fcd34d;" id="biValSaidas">R$ 0,00</div>
+              <div class="bi-kpi-sub" id="biSubSaidas">Fixos R$ 0,00 • Parc. R$ 0,00</div>
+            </div>
+
+            <div class="bi-kpi-card">
+              <div class="bi-kpi-lbl">
+                <span>% Renda Comprometida</span>
+                <span id="biBadgeSaude" class="badge b-blue">0%</span>
+              </div>
+              <div class="bi-kpi-val" style="color:#d8b4fe;" id="biValComp">0,0%</div>
+              <div class="bi-budget-track">
+                <div class="bi-budget-fill" id="biBarComp" style="width:0%; background:linear-gradient(90deg, #6366f1, #a855f7);"></div>
+              </div>
+            </div>
+
+            <div class="bi-kpi-card">
+              <div class="bi-kpi-lbl">
+                <span>Falta Quitar (Ativas)</span>
+                <span class="badge b-purple" id="biBadgeAnoMax">Ciclo</span>
+              </div>
+              <div class="bi-kpi-val" style="color:#7dd3fc;" id="biValFalta">R$ 0,00</div>
+              <div class="bi-kpi-sub" id="biSubFalta">0 compras parceladas ativas</div>
+            </div>
+          </div>
+
+          <!-- LINHA DE GRÁFICOS SIMULTÂNEOS: FLUXO ANUAL + ROSCA DE CATEGORIAS -->
+          <div class="bi-charts-row">
+            <div class="bi-panel">
+              <div class="bi-panel-hdr">
+                <h3 class="bi-panel-title" id="biChartAnualTitle">📈 Fluxo Anual — Ganhos vs. Fixos + Parcelas</h3>
+                <div style="display:flex; align-items:center; gap:12px; font-size:11.5px; color:#cbd5e1; font-weight:600;">
+                  <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#10b981;"></span>Ganhos</span>
+                  <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#f59e0b;"></span>Fixos</span>
+                  <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#6366f1;"></span>Parcelas</span>
+                </div>
+              </div>
+              <div style="height:220px; position:relative;">
+                <canvas id="chartDeskAnual"></canvas>
+              </div>
+            </div>
+
+            <div class="bi-panel">
+              <div class="bi-panel-hdr">
+                <h3 class="bi-panel-title" id="biDonutTitle">🍩 Distribuição por Categoria</h3>
+                <span style="font-size:11.5px; color:var(--muted); font-weight:700;" id="biDonutTotal">R$ 0,00</span>
+              </div>
+              <div class="bi-donut-wrap" id="biDonutWrap">
+                <div class="bi-donut-canvas-box">
+                  <canvas id="chartDeskDonut"></canvas>
+                </div>
+                <div class="bi-donut-legend" id="biDonutLegend"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MEIO: TERMÔMETRO DE ORÇAMENTO POR CATEGORIA + FATURA & LIMITE POR CARTÃO / PIX -->
+          <div class="bi-mid-row">
+            <div class="bi-panel">
+              <div class="bi-panel-hdr">
+                <h3 class="bi-panel-title">🎯 Termômetro de Orçamento por Categoria</h3>
+                <button type="button" class="edit-tap" onclick="abrirTab('orcamentos')">Ver Todos →</button>
+              </div>
+              <div id="biBudgetList"></div>
+            </div>
+
+            <div class="bi-panel">
+              <div class="bi-panel-hdr">
+                <h3 class="bi-panel-title">💳 Fatura & Limite Livre por Cartão / PIX</h3>
+                <button type="button" class="edit-tap" onclick="abrirModalNovoCartao()">➕ Cartão</button>
+              </div>
+              <div class="bi-cards-grid" id="biCardsGrid"></div>
+            </div>
+          </div>
+
+          <!-- BASE: TABELA GERAL DO MÊS & PARCELAMENTOS ATIVOS (DA OPÇÃO 2!) -->
+          <div class="bi-panel">
+            <div class="bi-panel-hdr" style="margin-bottom:11px;">
+              <div>
+                <h3 class="bi-panel-title">📋 Tabela Geral do Mês & Parcelamentos Ativos (Filtre por Cartão abaixo!)</h3>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Clique em qualquer linha para ver todos os detalhes, no status para alternar Paga/A pagar ou em ✏️ para editar</div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;" id="biTableCardPills"></div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+              <div style="display:flex; flex-wrap:wrap; gap:6px;" id="biTableTipoPills">
+                <button type="button" class="bi-filter-chip active" data-bi-tipo="MES_TODOS" onclick="filtrarTipoTabelaBI('MES_TODOS')">📅 Tudo deste Mês</button>
+                <button type="button" class="bi-filter-chip" data-bi-tipo="MES_PARCELAS" onclick="filtrarTipoTabelaBI('MES_PARCELAS')">💳 Só Parcelas</button>
+                <button type="button" class="bi-filter-chip" data-bi-tipo="MES_FIXAS" onclick="filtrarTipoTabelaBI('MES_FIXAS')">📌 Só Fixas</button>
+                <button type="button" class="bi-filter-chip" data-bi-tipo="MES_GANHOS" onclick="filtrarTipoTabelaBI('MES_GANHOS')">💰 Só Ganhos</button>
+                <button type="button" class="bi-filter-chip" data-bi-tipo="ATIVAS_GERAL" onclick="filtrarTipoTabelaBI('ATIVAS_GERAL')">🚀 Todos Parcelamentos Ativos</button>
+              </div>
+              <div style="min-width:250px; flex:0 1 320px;">
+                <input type="text" id="biTableSearch" placeholder="🔍 Filtrar compra, categoria ou cartão..." oninput="renderTabelaDesktopBI()" style="padding:8px 12px !important; font-size:12.5px !important;">
+              </div>
+            </div>
+
+            <div class="bi-table-wrap">
+              <table class="bi-table">
+                <thead>
+                  <tr>
+                    <th>Compra / Conta Fixa</th>
+                    <th>Data / Venc.</th>
+                    <th>Categoria</th>
+                    <th>Cartão / Forma</th>
+                    <th class="ctr">Parcela</th>
+                    <th class="ctr">Término</th>
+                    <th class="num">Valor Mês</th>
+                    <th class="num">Saldo Restante</th>
+                    <th class="ctr">Status</th>
+                    <th class="ctr">Editar</th>
+                  </tr>
+                </thead>
+                <tbody id="biTableBody"></tbody>
+              </table>
+            </div>
+            <div id="biTableFooter" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:11px; font-size:12px; color:var(--muted);"></div>
+          </div>
+        </section>
+
+        <!-- ======================= VIEW EXCLUSIVA COMPUTADOR: METAS & ORÇAMENTOS COMPLETOS ======================= -->
+        <section id="view-orcamentos-desktop" class="view-desk-only">
+          <div class="bi-panel">
+            <div class="bi-panel-hdr">
+              <div>
+                <h3 class="bi-panel-title" id="orcFullTitle">🎯 Acompanhamento Completo de Metas & Orçamento por Categoria</h3>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">Comparativo entre o gasto do mês selecionado, o teto mensal definido na aba Orcamento_e_Cartoes e o acumulado do ano</div>
+              </div>
+              <button type="button" class="desk-top-act" onclick="abrirTab('resumo')">← Voltar ao Painel 360°</button>
+            </div>
+            <div id="orcFullBody"></div>
+          </div>
+        </section>
+
+        <!-- Banner exibido apenas enquanto a URL do Apps Script não foi configurada -->
     <div class="setup-banner" id="setupBanner" style="display:none;">
       <div>
         <strong>🔗 Conecte à sua Planilha Google</strong><br>
@@ -1432,7 +1899,9 @@
         </ol>
       </div>
     </section>
-  </main>
+      </main>
+    </div>
+  </div>
 
   <!-- POP-UP DE DETALHES COMPLETOS DA COMPRA / LANÇAMENTO AO CLICAR -->
   <div class="detalhe-modal-backdrop" id="detalheCompraBackdrop" onclick="if(event.target===this) fecharDetalheCompra()">
@@ -1735,6 +2204,11 @@
     let filtroFaturaTipo = "TODOS";
     let filtroParcSit = "ABERTAS";
     let chartMob = null;
+    let chartDeskAnualInst = null;
+    let chartDeskDonutInst = null;
+    let abaAtivaAtual = "resumo";
+    let biFiltroCartao = "TODOS";
+    let biFiltroTipo = "MES_TODOS";
 
     function obterCompetenciaVigente() {
       const hoje = new Date();
@@ -2436,23 +2910,74 @@
       __navTargetP = Math.max(0, Math.min(1, __navTargetP + dy / 150));
     }, { passive: true });
 
-    function abrirTab(nome) {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById("view-" + nome).classList.add("active");
+    function atualizarNavegacaoDesktop(chaveDesk) {
+      document.querySelectorAll("#desktopNavMenu .desk-nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-desk-tab") === chaveDesk);
+      });
+      const titulosDesk = {
+        resumo: ["📊 Painel Executivo 360°", "Visão completa de gráficos, cartões, orçamentos e tabela filtrável"],
+        fatura: ["🧾 Fatura & Lançamentos do Mês", "Todos os lançamentos do mês selecionado com quitação e edição rápida"],
+        parcelas: ["💳 Gestão de Parcelamentos", "Acompanhamento completo de todas as compras parceladas"],
+        orcamentos: ["🎯 Metas & Orçamentos por Categoria", "Controle de limites mensais e acumulado anual por categoria"],
+        retro2026: ["🗂️ Consolidado 2026 (Arquivo)", "Histórico completo e fechado de Janeiro a Dezembro de 2026"],
+        lancar: ["➕ Novo Lançamento na Planilha", "Adicione nova compra parcelada, conta fixa ou ganho em tempo real"],
+        ajustes: ["⚙️ Ajustes, Conexão & Segurança", "Configurações da planilha conectada e ações rápidas"]
+      };
+      const par = titulosDesk[chaveDesk] || titulosDesk.resumo;
+      const elT = document.getElementById("deskTopTitle");
+      const elS = document.getElementById("deskTopSub");
+      if (elT) elT.textContent = par[0];
+      if (elS) elS.textContent = par[1];
+    }
 
-      const info = MAPA_ABAS_INFO[nome] || { idx: 0 };
+    function abrirTabParcelasAtivasDesktop() {
+      filtroParcSit = "ABERTAS";
+      document.querySelectorAll("#pillsParcelas .pill").forEach(p => {
+        p.classList.toggle("active", p.getAttribute("data-sit") === "ABERTAS");
+      });
+      renderParcelamentosMobile();
+      abrirTab("parcelas");
+    }
+
+    function abrirTab(nome) {
+      abaAtivaAtual = nome;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".view-desk-only").forEach(v => v.classList.remove("active"));
+
+      if (nome === "orcamentos") {
+        const elOrc = document.getElementById("view-orcamentos-desktop");
+        if (elOrc) elOrc.classList.add("active");
+        const elResMob = document.getElementById("view-resumo");
+        if (elResMob) elResMob.classList.add("active");
+      } else {
+        const alvoMob = document.getElementById("view-" + nome);
+        if (alvoMob) alvoMob.classList.add("active");
+        if (nome === "resumo") {
+          const elBi = document.getElementById("view-bi-desktop");
+          if (elBi) elBi.classList.add("active");
+        }
+      }
+
+      const nomeMobileRef = nome === "orcamentos" ? "resumo" : nome;
+      const info = MAPA_ABAS_INFO[nomeMobileRef] || { idx: 0 };
       const bar = document.getElementById("floatingTabbar");
       if (bar) bar.style.setProperty("--active-tab-idx", String(info.idx));
 
       if (nome === "ajustes") {
-        // Garante que o campo PIN nunca venha pré-preenchido ao abrir a aba Ajustes
         const inpPin = document.getElementById("cfg_pin");
         if (inpPin) inpPin.value = "";
       }
 
       document.querySelectorAll(".tab-item").forEach(b => {
-        b.classList.toggle("active", b.getAttribute("data-tab") === nome);
+        b.classList.toggle("active", b.getAttribute("data-tab") === nomeMobileRef);
       });
+
+      const chaveDesk = (nome === "parcelas" && filtroParcSit === "RETRO2026") ? "retro2026" : nome;
+      atualizarNavegacaoDesktop(chaveDesk);
+
+      if (nome === "resumo" || nome === "orcamentos") {
+        renderPainelDesktopBI();
+      }
 
       __navTargetP = 0;
       __hdrTargetP = 0;
@@ -2509,7 +3034,11 @@
         const res = await chamarApi("dados");
         aplicarEstado(res.dados, false, forcarVigente);
         dot.classList.add("live");
+        const dDot = document.getElementById("deskSyncDot");
+        const dTxt = document.getElementById("deskSyncText");
         const agora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        if (dDot) dDot.classList.add("live");
+        if (dTxt) dTxt.textContent = "Sincronizado • " + agora;
         dot.title = "Sincronizado com Google Sheets • " + agora;
         if (mostrarAviso) toast("✅ Sincronizado com o Google Sheets!");
       } catch (err) {
@@ -2812,6 +3341,7 @@
       mesIdxSelecionado = Math.max(0, Math.min(STATE.fluxoMensal.length - 1, mesIdxSelecionado + delta));
       renderResumo();
       renderFaturaMes();
+      renderPainelDesktopBI();
     }
 
     function irParaMesAtual() {
@@ -2830,6 +3360,7 @@
       renderResumo();
       renderFaturaMes();
       renderBotoesEPreviewMobile();
+      renderPainelDesktopBI();
     }
 
     function renderTudo() {
@@ -2837,7 +3368,710 @@
       renderFaturaMes();
       renderParcelamentosMobile();
       renderBotoesEPreviewMobile();
+      renderPainelDesktopBI();
     }
+
+    // ===================== RENDER PAINEL EXECUTIVO 360° EXCLUSIVO COMPUTADOR (OPÇÃO 1 + TABELA OPÇÃO 2) =====================
+    const CORES_GRAFICO_CAT = [
+      "#6366f1", "#10b981", "#f59e0b", "#a855f7", "#ec4899",
+      "#38bdf8", "#14b8a6", "#f97316", "#84cc16", "#f43f5e"
+    ];
+
+    function filtrarCartaoTabelaBI(nomeCartao) {
+      biFiltroCartao = nomeCartao;
+      renderTabelaDesktopBI();
+    }
+
+    function filtrarTipoTabelaBI(novoTipo) {
+      biFiltroTipo = novoTipo;
+      document.querySelectorAll("#biTableTipoPills .bi-filter-chip").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-bi-tipo") === novoTipo);
+      });
+      renderTabelaDesktopBI();
+    }
+
+    function renderPainelDesktopBI() {
+      if (!STATE || !Array.isArray(STATE.fluxoMensal) || STATE.fluxoMensal.length === 0) return;
+      const m = STATE.fluxoMensal[mesIdxSelecionado] || STATE.fluxoMensal[0];
+      const compVig = obterCompetenciaVigente();
+      const ehVig = m.competencia === compVig;
+
+      // 1) Atualiza Sidebar e Topbar Desktop
+      const elSideMes = document.getElementById("deskSideMesLabel");
+      if (elSideMes) elSideMes.textContent = m.competencia;
+      const elTopMes = document.getElementById("deskTopMesNome");
+      if (elTopMes) elTopMes.textContent = m.competencia;
+      const elTopTag = document.getElementById("deskTopMesTag");
+      if (elTopTag) {
+        elTopTag.textContent = ehVig ? "📍 Mês Vigente Atual" : "Clique p/ voltar a " + compVig;
+        elTopTag.style.color = ehVig ? "#6ee7b7" : "#a5b4fc";
+      }
+      const elVigBtn = document.getElementById("deskBtnVigTxt");
+      if (elVigBtn) elVigBtn.textContent = compVig.slice(0, 3) + "/" + compVig.slice(-2);
+
+      const anoBase = Number(STATE.anoBase) || 2027;
+      const anoProj = Number(STATE.anoProjecao) || (anoBase + 1);
+      const elCiclo = document.getElementById("deskCicloLabel");
+      if (elCiclo) elCiclo.textContent = "Ciclo " + anoBase + " – " + anoProj;
+
+      // Mostra/Oculta automaticamente o botão Consolidado 2026 (visível quando há histórico 2026, oculto quando vazio!)
+      const temRetro26 = Boolean(
+        STATE.retroativo2026 &&
+        ((Array.isArray(STATE.retroativo2026.compras) && STATE.retroativo2026.compras.length > 0) ||
+         (Array.isArray(STATE.retroativo2026.resumoMensal) && STATE.retroativo2026.resumoMensal.length > 0))
+      );
+      const btnRetroSide = document.getElementById("deskBtnConsolidado2026");
+      if (btnRetroSide) btnRetroSide.style.display = temRetro26 ? "flex" : "none";
+
+      const parcsMes = (STATE.parcelas || []).filter(p => p.competencia === m.competencia);
+      const fixasMes = (STATE.despesasFixas || []).filter(f => f.competencia === m.competencia);
+      const ganhosMes = (STATE.ganhosLista || []).filter(g => g.competencia === m.competencia);
+      const comprasAbertas = (STATE.parcelamentos || []).filter(p => p.parcelasFaltam > 0);
+
+      const bFat = document.getElementById("deskBadgeFatura");
+      if (bFat) bFat.textContent = String(parcsMes.length + fixasMes.length + ganhosMes.length);
+      const bParc = document.getElementById("deskBadgeParcelas");
+      if (bParc) bParc.textContent = String(comprasAbertas.length);
+
+      // 2) 4 Super KPIs
+      const saidasTot = (Number(m.fixos) || 0) + (Number(m.variaveis) || 0);
+      const ganhosVal = Number(m.ganhos) || 0;
+      const pctComp = ganhosVal > 0 ? Math.round((saidasTot / ganhosVal) * 1000) / 10 : 0;
+      const faltaTotal = (STATE.parcelamentos || []).reduce((s, p) => s + (Number(p.saldoRestante) || 0), 0);
+      const maxAno = (STATE.parcelamentos || []).reduce((mx, p) => Math.max(mx, Number(p.anoFinal) || anoBase), anoBase);
+
+      document.getElementById("biLblSaldoMes").textContent = "Saldo Livre (" + m.competencia + ")";
+      const hb = document.getElementById("biHeroBadge");
+      hb.textContent = ehVig ? "📍 Vigente" : m.competencia.slice(0, 3) + "/" + String(m.ano).slice(-2);
+      hb.className = "badge " + (ehVig ? "b-green" : "b-blue");
+
+      const elBiSaldo = document.getElementById("biValSaldo");
+      elBiSaldo.textContent = brl(m.saldo);
+      elBiSaldo.style.color = m.saldo >= 0 ? "#f8fafc" : "#fda4af";
+      document.getElementById("biSubGanhos").textContent = "💰 Ganhos: " + brl(ganhosVal);
+
+      document.getElementById("biValSaidas").textContent = brl(saidasTot);
+      document.getElementById("biSubSaidas").textContent = "Fixos " + brl(m.fixos) + " • Parc. " + brl(m.variaveis);
+
+      const elBiComp = document.getElementById("biValComp");
+      const elBarComp = document.getElementById("biBarComp");
+      const elBadgeSaude = document.getElementById("biBadgeSaude");
+      if (ganhosVal > 0) {
+        elBiComp.textContent = pctComp.toFixed(1).replace(".", ",") + "%";
+        elBarComp.style.width = Math.min(100, pctComp) + "%";
+        if (pctComp <= 70) {
+          elBadgeSaude.textContent = "✅ Saudável";
+          elBadgeSaude.className = "badge b-green";
+        } else if (pctComp <= 95) {
+          elBadgeSaude.textContent = "⚠️ Atenção";
+          elBadgeSaude.className = "badge b-amber";
+        } else {
+          elBadgeSaude.textContent = "🔴 Acima";
+          elBadgeSaude.className = "badge b-amber";
+        }
+      } else {
+        elBiComp.textContent = "—";
+        elBarComp.style.width = "0%";
+        elBadgeSaude.textContent = "Sem ganho no mês";
+        elBadgeSaude.className = "badge b-blue";
+      }
+
+      document.getElementById("biValFalta").textContent = brl(faltaTotal);
+      document.getElementById("biSubFalta").textContent = comprasAbertas.length + " compra(s) parcelada(s) ativa(s)";
+      document.getElementById("biBadgeAnoMax").textContent = "Até " + maxAno;
+
+      // 3) Gráfico 1: Fluxo Anual do Ano Selecionado (12 meses Jan..Dez: Ganhos vs Fixos + Parcelas)
+      const anoGraf = Number(m.ano) || anoBase;
+      document.getElementById("biChartAnualTitle").textContent = "📈 Fluxo Anual " + anoGraf + " — Ganhos vs. Fixos + Parcelas (Clique em um mês p/ navegar)";
+      const serieAno = MESES_PT.map(nmMes => {
+        const compAlvo = nmMes + " " + anoGraf;
+        const found = STATE.fluxoMensal.find(x => x.competencia === compAlvo);
+        return found || { competencia: compAlvo, ano: anoGraf, ganhos: 0, fixos: 0, variaveis: 0 };
+      });
+
+      // Só instancia/desenha Chart.js se o canvas estiver visível na tela (Computador >= 960px / 760px)
+      const cvAnual = document.getElementById("chartDeskAnual");
+      if (cvAnual && cvAnual.offsetParent !== null) {
+        if (chartDeskAnualInst) chartDeskAnualInst.destroy();
+        chartDeskAnualInst = new Chart(cvAnual.getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: serieAno.map(x => x.competencia.slice(0, 3)),
+            datasets: [
+              {
+                label: "Ganhos",
+                data: serieAno.map(x => x.ganhos),
+                backgroundColor: "#10b981",
+                borderRadius: 4,
+                stack: "ganhos"
+              },
+              {
+                label: "Fixos",
+                data: serieAno.map(x => x.fixos),
+                backgroundColor: "#f59e0b",
+                borderRadius: 3,
+                stack: "saidas"
+              },
+              {
+                label: "Parcelas",
+                data: serieAno.map(x => x.variaveis),
+                backgroundColor: serieAno.map(x => x.competencia === m.competencia ? "#a855f7" : "#6366f1"),
+                borderRadius: 4,
+                stack: "saidas"
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (evt, els) => {
+              if (els && els.length > 0) {
+                const idxBar = els[0].index;
+                const compClick = serieAno[idxBar]?.competencia;
+                const idxGlobal = STATE.fluxoMensal.findIndex(f => f.competencia === compClick);
+                if (idxGlobal >= 0) {
+                  mesIdxSelecionado = idxGlobal;
+                  renderResumo();
+                  renderFaturaMes();
+                  renderPainelDesktopBI();
+                }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => " " + ctx.dataset.label + ": " + brl(ctx.parsed.y)
+                }
+              }
+            },
+            scales: {
+              x: { stacked: true, ticks: { color: "#cbd5e1", font: { size: 11, weight: "bold" } }, grid: { display: false } },
+              y: { stacked: true, ticks: { color: "#94a3b8", font: { size: 10.5 } }, grid: { color: "rgba(148,163,184,0.09)" } }
+            }
+          }
+        });
+      }
+
+      // 4) Gráfico 2: Rosca (Donut) de Distribuição por Categoria no Mês Selecionado (Parcelas + Fixas)
+      const gastoPorCat = {};
+      parcsMes.forEach(p => {
+        const c = String(p.categoria || "Outros").trim() || "Outros";
+        gastoPorCat[c] = (gastoPorCat[c] || 0) + (Number(p.minhaParte) || 0);
+      });
+      fixasMes.forEach(f => {
+        const c = String(f.categoria || "Assinatura").trim() || "Assinatura";
+        gastoPorCat[c] = (gastoPorCat[c] || 0) + (Number(f.valor) || 0);
+      });
+      const catsOrdenadas = Object.keys(gastoPorCat)
+        .map(k => ({ nome: k, valor: Math.round(gastoPorCat[k] * 100) / 100 }))
+        .filter(x => x.valor > 0)
+        .sort((a, b) => b.valor - a.valor);
+      const totCatsMes = catsOrdenadas.reduce((s, x) => s + x.valor, 0);
+
+      document.getElementById("biDonutTitle").textContent = "🍩 Categorias em " + m.competencia;
+      document.getElementById("biDonutTotal").textContent = brl(totCatsMes);
+
+      const legEl = document.getElementById("biDonutLegend");
+      const cvDonut = document.getElementById("chartDeskDonut");
+      if (catsOrdenadas.length === 0) {
+        if (chartDeskDonutInst) { chartDeskDonutInst.destroy(); chartDeskDonutInst = null; }
+        legEl.innerHTML = `<div style="color:var(--muted); font-size:12.5px; padding:18px 6px;">Nenhuma despesa registrada em <strong>${textoSeguroHtml(m.competencia)}</strong>.</div>`;
+      } else {
+        legEl.innerHTML = catsOrdenadas.map((c, idx) => {
+          const cor = CORES_GRAFICO_CAT[idx % CORES_GRAFICO_CAT.length];
+          const pct = Math.round((c.valor / Math.max(0.01, totCatsMes)) * 100);
+          return `
+            <div class="bi-leg-row">
+              <span style="display:flex; align-items:center; gap:7px; min-width:0; overflow:hidden;">
+                <span style="width:10px; height:10px; border-radius:50%; flex-shrink:0; background:${cor};"></span>
+                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#e2e8f0; font-weight:600;">${textoSeguroHtml(c.nome)}</span>
+              </span>
+              <strong style="color:#f8fafc; white-space:nowrap; font-variant-numeric:tabular-nums;">${pct}% • ${brl(c.valor)}</strong>
+            </div>
+          `;
+        }).join("");
+
+        if (cvDonut && cvDonut.offsetParent !== null) {
+          if (chartDeskDonutInst) chartDeskDonutInst.destroy();
+          chartDeskDonutInst = new Chart(cvDonut.getContext("2d"), {
+            type: "doughnut",
+            data: {
+              labels: catsOrdenadas.map(c => c.nome),
+              datasets: [{
+                data: catsOrdenadas.map(c => c.valor),
+                backgroundColor: catsOrdenadas.map((_, idx) => CORES_GRAFICO_CAT[idx % CORES_GRAFICO_CAT.length]),
+                borderColor: "#12192b",
+                borderWidth: 2.5
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: "64%",
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: ctx => " " + ctx.label + ": " + brl(ctx.parsed)
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // 5) Termômetro de Orçamento por Categoria (Painel Resumo + Tela Completa Metas & Orçamentos)
+      const mapaOrc = {};
+      (STATE.orcamentos || []).forEach(o => {
+        const nm = String(o.categoria || "").trim();
+        if (nm) mapaOrc[nm] = o;
+      });
+      const todasChavesCat = Array.from(new Set([...Object.keys(mapaOrc), ...Object.keys(gastoPorCat)]));
+      const linhasOrc = todasChavesCat.map((nm, idx) => {
+        const o = mapaOrc[nm] || { categoria: nm, limiteMensal: 0, mediaAno: 0, totalAno: 0, totalProxAno: 0 };
+        const gastoMes = Math.round((gastoPorCat[nm] || 0) * 100) / 100;
+        const lim = Number(o.limiteMensal) || 0;
+        const pct = lim > 0
+          ? Math.round((gastoMes / lim) * 100)
+          : (totCatsMes > 0 ? Math.round((gastoMes / totCatsMes) * 100) : 0);
+        return {
+          nome: nm,
+          gastoMes: gastoMes,
+          limiteMensal: lim,
+          mediaAno: Number(o.mediaAno) || 0,
+          totalAno: Number(o.totalAno) || 0,
+          pct: pct,
+          corBase: CORES_GRAFICO_CAT[idx % CORES_GRAFICO_CAT.length]
+        };
+      }).sort((a, b) => (b.gastoMes - a.gastoMes) || (b.limiteMensal - a.limiteMensal));
+
+      const topOrc = linhasOrc.filter(x => x.gastoMes > 0 || x.limiteMensal > 0).slice(0, 5);
+      const elBudList = document.getElementById("biBudgetList");
+      if (topOrc.length === 0) {
+        elBudList.innerHTML = `<div style="color:var(--muted); font-size:12.5px; padding:12px 2px;">Nenhum gasto ou meta configurada neste mês.</div>`;
+      } else {
+        elBudList.innerHTML = topOrc.map(item => {
+          const temTeto = item.limiteMensal > 0;
+          const estourado = temTeto && item.gastoMes > item.limiteMensal;
+          const alerta = temTeto && item.pct >= 85;
+          const corBarra = estourado ? "#f43f5e" : (alerta ? "#f59e0b" : item.corBase);
+          const rotuloDir = temTeto
+            ? `${brl(item.gastoMes)} / ${brl(item.limiteMensal)} (${item.pct}%)`
+            : `${brl(item.gastoMes)} • Sem teto`;
+          return `
+            <div class="bi-budget-row">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; font-size:12px;">
+                <strong style="color:#e2e8f0;">${textoSeguroHtml(item.nome)}</strong>
+                <span style="font-variant-numeric:tabular-nums; font-weight:700; color:${estourado ? '#fda4af' : (alerta ? '#fcd34d' : '#94a3b8')};">${rotuloDir}</span>
+              </div>
+              <div class="bi-budget-track">
+                <div class="bi-budget-fill" style="width:${Math.min(100, Math.max(2, item.pct))}%; background:${corBarra};"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Renderiza também a visão completa #view-orcamentos-desktop
+      const elOrcFullTitle = document.getElementById("orcFullTitle");
+      if (elOrcFullTitle) elOrcFullTitle.textContent = "🎯 Metas & Orçamento por Categoria — " + m.competencia;
+      const elOrcFullBody = document.getElementById("orcFullBody");
+      if (elOrcFullBody) {
+        elOrcFullBody.innerHTML = `
+          <div class="bi-table-wrap">
+            <table class="bi-table">
+              <thead>
+                <tr>
+                  <th>Categoria</th>
+                  <th class="num">Gasto em ${textoSeguroHtml(m.competencia)}</th>
+                  <th class="num">Teto Mensal</th>
+                  <th style="min-width:190px;">Consumo da Meta</th>
+                  <th class="num">Acumulado no Ano</th>
+                  <th class="ctr">Situação</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${linhasOrc.filter(x => x.gastoMes > 0 || x.limiteMensal > 0 || x.totalAno > 0).map(it => {
+                  const temT = it.limiteMensal > 0;
+                  const est = temT && it.gastoMes > it.limiteMensal;
+                  const al = temT && it.pct >= 85;
+                  const corB = est ? "#f43f5e" : (al ? "#f59e0b" : "#10b981");
+                  const badgeSit = !temT
+                    ? `<span class="badge b-blue">Sem teto def.</span>`
+                    : (est ? `<span class="badge b-amber" style="color:#fda4af;">🔴 Acima da meta</span>`
+                      : (al ? `<span class="badge b-amber">⚠️ Próximo ao teto</span>` : `<span class="badge b-green">✅ Dentro da meta</span>`));
+                  return `
+                    <tr style="cursor:default;">
+                      <td><strong style="color:#f1f5f9;">${textoSeguroHtml(it.nome)}</strong></td>
+                      <td class="num"><strong style="color:#ffffff;">${brl(it.gastoMes)}</strong></td>
+                      <td class="num" style="color:#cbd5e1;">${temT ? brl(it.limiteMensal) : "—"}</td>
+                      <td>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                          <div class="bi-budget-track" style="margin-top:0; flex:1;">
+                            <div class="bi-budget-fill" style="width:${temT ? Math.min(100, it.pct) : Math.min(100, it.pct)}%; background:${corB};"></div>
+                          </div>
+                          <span style="font-size:11px; font-weight:700; color:#cbd5e1; width:38px; text-align:right;">${temT ? it.pct + "%" : "—"}</span>
+                        </div>
+                      </td>
+                      <td class="num" style="color:#a5b4fc; font-weight:700;">${brl(it.totalAno)}</td>
+                      <td class="ctr">${badgeSit}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // 6) Fatura & Limite Livre por Cartão / PIX (com participação % e clique p/ abrir detalhes/editar!)
+      const cartoesBase = Array.isArray(STATE.cartoes)
+        ? STATE.cartoes.filter(c => {
+            const nm = String(c.cartao || "").trim();
+            return nm !== "" && nm.toUpperCase() !== "PIX";
+          })
+        : [];
+      const nomesCartoesAtivos = cartoesBase.map(c => String(c.cartao || "").trim());
+
+      const porCartaoMes = {};
+      const fixasAbertasMesPorCartao = {};
+      const abertoPorCartao = {};
+      let totalPixMes = 0;
+      let qtdPixMes = 0;
+
+      (STATE.parcelas || []).forEach(p => {
+        const ehPixP = String(p.cartao || "").toUpperCase().includes("PIX") || String(p.forma || "").toUpperCase().includes("PIX");
+        if (p.competencia === m.competencia) {
+          if (ehPixP) {
+            totalPixMes += (Number(p.minhaParte) || 0);
+            qtdPixMes++;
+          } else {
+            porCartaoMes[p.cartao] = (porCartaoMes[p.cartao] || 0) + (Number(p.minhaParte) || 0);
+          }
+        }
+        if (!ehPixP && p.status !== "Paga") {
+          abertoPorCartao[p.cartao] = (abertoPorCartao[p.cartao] || 0) + (Number(p.valorCartao || p.minhaParte) || 0);
+        }
+      });
+
+      fixasMes.forEach(fx => {
+        const formaFx = String(fx.forma || "");
+        if (formaFx.toUpperCase().includes("PIX")) {
+          totalPixMes += (Number(fx.valor) || 0);
+          qtdPixMes++;
+          return;
+        }
+        const cardVinc = identificarCartaoDeFormaFixa(formaFx, nomesCartoesAtivos);
+        if (cardVinc) {
+          const vFx = Number(fx.valor) || 0;
+          porCartaoMes[cardVinc] = (porCartaoMes[cardVinc] || 0) + vFx;
+          if (fx.status !== "Paga") {
+            fixasAbertasMesPorCartao[cardVinc] = (fixasAbertasMesPorCartao[cardVinc] || 0) + vFx;
+          }
+        }
+      });
+
+      const somaTodosCartoesEPix = Object.values(porCartaoMes).reduce((s, v) => s + v, 0) + totalPixMes;
+
+      const MAPA_TEMAS_BI = {
+        grafite:  { ico: "⚫", bg: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)", corVenc: "#94a3b8", corLivre: "#34d399" },
+        laranja:  { ico: "🟠", bg: "linear-gradient(135deg, #9a3412 0%, #431407 100%)", corVenc: "#fed7aa", corLivre: "#fde68a" },
+        roxo:     { ico: "🟣", bg: "linear-gradient(135deg, #6b21a8 0%, #3b0764 100%)", corVenc: "#e9d5ff", corLivre: "#d8b4fe" },
+        vermelho: { ico: "🔴", bg: "linear-gradient(135deg, #b91c1c 0%, #450a0a 100%)", corVenc: "#fecaca", corLivre: "#fca5a5" },
+        azul:     { ico: "🔵", bg: "linear-gradient(135deg, #1d4ed8 0%, #1e1b4b 100%)", corVenc: "#bfdbfe", corLivre: "#7dd3fc" },
+        verde:    { ico: "🟢", bg: "linear-gradient(135deg, #065f46 0%, #022c22 100%)", corVenc: "#a7f3d0", corLivre: "#6ee7b7" },
+        dourado:  { ico: "🟡", bg: "linear-gradient(135deg, #854d0e 0%, #422006 100%)", corVenc: "#fef08a", corLivre: "#fde047" }
+      };
+      const PALETA_BI = [MAPA_TEMAS_BI.grafite, MAPA_TEMAS_BI.laranja, MAPA_TEMAS_BI.roxo, MAPA_TEMAS_BI.vermelho, MAPA_TEMAS_BI.azul, MAPA_TEMAS_BI.verde];
+
+      const htmlCardsBi = cartoesBase.map((c, idxC) => {
+        const fatCard = porCartaoMes[c.cartao] || 0;
+        const share = somaTodosCartoesEPix > 0 ? Math.round((fatCard / somaTodosCartoesEPix) * 100) : 0;
+        const chaveCor = String(c.cor || "").trim().toLowerCase();
+        const t = MAPA_TEMAS_BI[chaveCor] || PALETA_BI[idxC % PALETA_BI.length];
+        const lim = Number(c.limite) || 0;
+        const emAbP = (c.emAberto !== undefined && c.emAberto !== null) ? Number(c.emAberto) : (abertoPorCartao[c.cartao] || 0);
+        const fxAb = fixasAbertasMesPorCartao[c.cartao] || 0;
+        const baseLiv = (c.disponivel !== undefined && c.disponivel !== null && lim > 0) ? Number(c.disponivel) : Math.max(0, lim - emAbP);
+        const livre = Math.max(0, baseLiv - fxAb);
+        return `
+          <div class="credit-card-ui tap-card" style="background:${t.bg}; padding:13px 14px;" onclick="abrirDetalheCartaoResumo(${idxC}, false)">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800;">
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.ico} ${textoSeguroHtml(c.cartao)}</span>
+              <span style="color:${t.corVenc}; font-size:11px;">${textoSeguroHtml(c.vencimento || "")}</span>
+            </div>
+            <div style="font-size:18px; font-weight:800; margin:6px 0 3px 0; font-variant-numeric:tabular-nums;">
+              ${brl(fatCard)} <span style="font-size:11.5px; font-weight:600; opacity:0.82;">(${share}%)</span>
+            </div>
+            <div style="font-size:11px; font-weight:600; color:${t.corLivre}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              Livre: ${brl(livre)}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const sharePix = somaTodosCartoesEPix > 0 ? Math.round((totalPixMes / somaTodosCartoesEPix) * 100) : 0;
+      const htmlPixBi = `
+        <div class="credit-card-ui tap-card" style="background:linear-gradient(135deg, #0d9488 0%, #042f2e 100%); border-color:rgba(45,212,191,0.30); padding:13px 14px;" onclick="abrirDetalheCartaoResumo(-1, true)">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800;">
+            <span>💠 PIX</span>
+            <span style="color:#99f6e4; font-size:11px;">À vista / Fixas</span>
+          </div>
+          <div style="font-size:18px; font-weight:800; margin:6px 0 3px 0; font-variant-numeric:tabular-nums;">
+            ${brl(totalPixMes)} <span style="font-size:11.5px; font-weight:600; opacity:0.82;">(${sharePix}%)</span>
+          </div>
+          <div style="font-size:11px; font-weight:600; color:#5eead4;">
+            ${qtdPixMes > 0 ? qtdPixMes + " pagto(s) no mês" : "Pagamentos via PIX"}
+          </div>
+        </div>
+      `;
+      document.getElementById("biCardsGrid").innerHTML = htmlCardsBi + htmlPixBi;
+
+      // 7) Renderiza a Tabela Geral do Mês & Parcelamentos Ativos (da Opção 2!)
+      if (biFiltroCartao !== "TODOS" && biFiltroCartao !== "PIX" && !nomesCartoesAtivos.includes(biFiltroCartao)) {
+        biFiltroCartao = "TODOS";
+      }
+      renderTabelaDesktopBI();
+    }
+
+    function renderTabelaDesktopBI() {
+      if (!STATE || !Array.isArray(STATE.fluxoMensal) || STATE.fluxoMensal.length === 0) return;
+      const m = STATE.fluxoMensal[mesIdxSelecionado] || STATE.fluxoMensal[0];
+      const cartoesBase = Array.isArray(STATE.cartoes)
+        ? STATE.cartoes.filter(c => {
+            const nm = String(c.cartao || "").trim();
+            return nm !== "" && nm.toUpperCase() !== "PIX";
+          })
+        : [];
+      const nomesCartoesAtivos = cartoesBase.map(c => String(c.cartao || "").trim());
+
+      // Botões de filtro por Cartão
+      const pillsEl = document.getElementById("biTableCardPills");
+      if (pillsEl) {
+        pillsEl.textContent = "";
+        const opcoesFiltro = [
+          { chave: "TODOS", rotulo: "Todos os Cartões" },
+          ...nomesCartoesAtivos.map(nm => ({ chave: nm, rotulo: "💳 " + nm })),
+          { chave: "PIX", rotulo: "💠 PIX" }
+        ];
+        opcoesFiltro.forEach(op => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "bi-filter-chip" + (biFiltroCartao === op.chave ? " active" : "");
+          btn.textContent = op.rotulo;
+          btn.onclick = () => filtrarCartaoTabelaBI(op.chave);
+          pillsEl.appendChild(btn);
+        });
+      }
+
+      const termo = String(document.getElementById("biTableSearch")?.value || "").trim().toLowerCase();
+      const mapaPm = {};
+      (STATE.parcelamentos || []).forEach(pm => { mapaPm[pm.id] = pm; });
+
+      const linhas = [];
+
+      if (biFiltroTipo === "ATIVAS_GERAL") {
+        // Visão de todos os parcelamentos ativos da planilha
+        (STATE.parcelamentos || []).filter(pm => pm.parcelasFaltam > 0).forEach(pm => {
+          const ehPix = String(pm.cartao || "").toUpperCase().includes("PIX") || String(pm.forma || "").toUpperCase().includes("PIX");
+          const chaveCard = ehPix ? "PIX" : String(pm.cartao || "-");
+          if (biFiltroCartao !== "TODOS" && chaveCard !== biFiltroCartao) return;
+          linhas.push({
+            tipo: "compra_mestre",
+            idCompra: pm.id,
+            rowIndex: 0,
+            descricao: pm.descricao,
+            dataFmt: "🛒 " + formatarDataCompraExibicao(pm.dataCompra),
+            categoria: pm.categoria || "-",
+            cartaoExib: ehPix ? "💠 PIX" : ("💳 " + (pm.cartao || "-")),
+            parcelaBadge: pm.parcelaAtualTexto.replace("Parcela ", ""),
+            termino: pm.ultimaFatura || "-",
+            valorMes: Number(pm.minhaParteParcela) || 0,
+            saldoRestante: Number(pm.saldoRestante) || 0,
+            status: "A pagar",
+            ehGanho: false,
+            podeToggleStatus: false
+          });
+        });
+      } else {
+        // Lançamentos do mês selecionado (Parcelas + Contas Fixas + Ganhos)
+        if (biFiltroTipo === "MES_TODOS" || biFiltroTipo === "MES_PARCELAS") {
+          (STATE.parcelas || []).filter(p => p.competencia === m.competencia).forEach(p => {
+            const ehPix = String(p.cartao || "").toUpperCase().includes("PIX") || String(p.forma || "").toUpperCase().includes("PIX");
+            const chaveCard = ehPix ? "PIX" : String(p.cartao || "-");
+            if (biFiltroCartao !== "TODOS" && chaveCard !== biFiltroCartao) return;
+            const pm = mapaPm[p.idCompra];
+            const saldoRest = pm ? (Number(pm.saldoRestante) || 0) : ((Number(p.faltamApos) || 0) * (Number(p.minhaParte) || 0));
+            linhas.push({
+              tipo: "parcela",
+              aba: "Lancamentos_Parcelas",
+              idCompra: p.idCompra,
+              rowIndex: p.rowIndex,
+              descricao: p.descricao,
+              dataFmt: "🛒 " + formatarDataCompraExibicao(p.dataCompra || (pm && pm.dataCompra)),
+              categoria: p.categoria || "-",
+              cartaoExib: ehPix ? "💠 PIX" : ("💳 " + (p.cartao || "-")),
+              parcelaBadge: p.parcelaFmt || "01/01",
+              termino: p.ultimaFatura || (pm && pm.ultimaFatura) || m.competencia,
+              valorMes: Number(p.minhaParte) || 0,
+              saldoRestante: saldoRest,
+              status: p.status || "A pagar",
+              ehGanho: false,
+              podeToggleStatus: true
+            });
+          });
+        }
+
+        if (biFiltroTipo === "MES_TODOS" || biFiltroTipo === "MES_FIXAS") {
+          (STATE.despesasFixas || []).filter(f => f.competencia === m.competencia).forEach(f => {
+            const formaStr = String(f.forma || "");
+            const ehPix = formaStr.toUpperCase().includes("PIX");
+            const cardVinc = ehPix ? "" : identificarCartaoDeFormaFixa(formaStr, nomesCartoesAtivos);
+            const chaveCard = ehPix ? "PIX" : (cardVinc || "OUTROS");
+            if (biFiltroCartao !== "TODOS" && chaveCard !== biFiltroCartao) return;
+            const totalAnoFixa = (STATE.despesasFixas || [])
+              .filter(x => x.descricao === f.descricao && x.ano === f.ano && x.status !== "Paga")
+              .reduce((s, x) => s + (Number(x.valor) || 0), 0);
+            linhas.push({
+              tipo: "fixa",
+              aba: "Despesas_Fixas",
+              rowIndex: f.rowIndex,
+              descricao: "📌 " + f.descricao,
+              dataFmt: "Venc. Dia " + String(f.diaVencimento || 10).padStart(2, "0"),
+              categoria: f.categoria || "Fixa",
+              cartaoExib: cardVinc ? ("💳 " + cardVinc) : (ehPix ? "💠 PIX" : formaStr),
+              parcelaBadge: "Fixa",
+              termino: "Dezembro " + (f.ano || m.ano),
+              valorMes: Number(f.valor) || 0,
+              saldoRestante: totalAnoFixa,
+              status: f.status || "A pagar",
+              ehGanho: false,
+              podeToggleStatus: true
+            });
+          });
+        }
+
+        if ((biFiltroTipo === "MES_TODOS" || biFiltroTipo === "MES_GANHOS") && biFiltroCartao === "TODOS") {
+          (STATE.ganhosLista || []).filter(g => g.competencia === m.competencia).forEach(g => {
+            linhas.push({
+              tipo: "ganho",
+              aba: "Ganhos",
+              rowIndex: g.rowIndex,
+              descricao: "💰 " + g.descricao,
+              dataFmt: "Dia " + String(g.diaRecebimento || 5).padStart(2, "0"),
+              categoria: "Renda / Ganho",
+              cartaoExib: "Conta",
+              parcelaBadge: "Ganho",
+              termino: m.competencia,
+              valorMes: Number(g.valor) || 0,
+              saldoRestante: 0,
+              status: g.status || "Previsto",
+              ehGanho: true,
+              podeToggleStatus: true
+            });
+          });
+        }
+      }
+
+      const filtradas = linhas.filter(l => {
+        if (!termo) return true;
+        return (
+          l.descricao.toLowerCase().includes(termo) ||
+          l.categoria.toLowerCase().includes(termo) ||
+          l.cartaoExib.toLowerCase().includes(termo) ||
+          l.termino.toLowerCase().includes(termo)
+        );
+      });
+
+      // Ordena: Ganhos no topo ou Maiores despesas primeiro
+      filtradas.sort((a, b) => {
+        if (a.ehGanho !== b.ehGanho) return a.ehGanho ? -1 : 1;
+        return b.valorMes - a.valorMes;
+      });
+
+      const tbody = document.getElementById("biTableBody");
+      if (!tbody) return;
+
+      if (filtradas.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" style="text-align:center; padding:26px 12px; color:var(--muted);">
+              Nenhum lançamento encontrado para este filtro em <strong>${textoSeguroHtml(m.competencia)}</strong>.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = filtradas.map(l => {
+          const idCompraSafe = textoSeguroHtml(l.idCompra || "");
+          const clickRow = l.tipo === "fixa"
+            ? `abrirDetalheFixa(${l.rowIndex})`
+            : (l.tipo === "ganho"
+              ? `abrirDetalheGanho(${l.rowIndex})`
+              : `abrirDetalheCompra('${idCompraSafe}', 'ativa', ${l.rowIndex || 0})`);
+
+          const clickEdit = l.tipo === "fixa"
+            ? `abrirModalEditarFixa(${l.rowIndex})`
+            : (l.tipo === "ganho"
+              ? `abrirModalEditarGanho(${l.rowIndex})`
+              : `abrirModalEditarCompra('${idCompraSafe}')`);
+
+          const quitado = l.ehGanho ? (l.status === "Recebido") : (l.status === "Paga");
+          const proxSt = l.ehGanho ? (quitado ? "Previsto" : "Recebido") : (quitado ? "A pagar" : "Paga");
+          const rotuloSt = l.ehGanho ? (quitado ? "✅ Recebido" : "⏳ Previsto") : (quitado ? "✅ Paga" : "⏳ A pagar");
+
+          const btnStatusHtml = l.podeToggleStatus
+            ? `<button type="button" class="status-tap ${quitado ? 'st-paid' : 'st-open'}" style="margin-top:0;" onclick="event.stopPropagation(); alternarItemMobile('${l.aba}', ${l.rowIndex}, '${proxSt}')">${rotuloSt}</button>`
+            : `<span class="badge b-amber">🟡 Ativa</span>`;
+
+          const badgeParcClass = l.ehGanho ? "b-green" : (l.parcelaBadge === "Fixa" ? "b-amber" : "b-blue");
+
+          return `
+            <tr onclick="${clickRow}">
+              <td><strong style="color:#f1f5f9;">${textoSeguroHtml(l.descricao)}</strong></td>
+              <td style="color:var(--muted); white-space:nowrap;">${textoSeguroHtml(l.dataFmt)}</td>
+              <td><span class="badge" style="background:#19233a; color:#cbd5e1;">${textoSeguroHtml(l.categoria)}</span></td>
+              <td style="color:#a5b4fc; font-weight:700; white-space:nowrap;">${textoSeguroHtml(l.cartaoExib)}</td>
+              <td class="ctr"><span class="badge ${badgeParcClass}">${textoSeguroHtml(l.parcelaBadge)}</span></td>
+              <td class="ctr" style="color:#cbd5e1; white-space:nowrap;">${textoSeguroHtml(l.termino)}</td>
+              <td class="num"><strong style="color:${l.ehGanho ? '#34d399' : '#ffffff'};">${l.ehGanho ? '+ ' : ''}${brl(l.valorMes)}</strong></td>
+              <td class="num"><strong style="color:${l.saldoRestante > 0 ? '#fcd34d' : '#64748b'};">${l.ehGanho ? '—' : brl(l.saldoRestante)}</strong></td>
+              <td class="ctr" onclick="event.stopPropagation()">${btnStatusHtml}</td>
+              <td class="ctr" onclick="event.stopPropagation()">
+                <button type="button" class="edit-tap" onclick="${clickEdit}">✏️</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const somaDespFiltro = filtradas.filter(x => !x.ehGanho).reduce((s, x) => s + x.valorMes, 0);
+      const somaSaldoFiltro = filtradas.filter(x => !x.ehGanho).reduce((s, x) => s + x.saldoRestante, 0);
+      const foot = document.getElementById("biTableFooter");
+      if (foot) {
+        foot.innerHTML = `
+          <span>Exibindo <strong>${filtradas.length}</strong> registro(s) ${biFiltroCartao !== "TODOS" ? "em <strong>" + textoSeguroHtml(biFiltroCartao) + "</strong>" : ""}</span>
+          <span>
+            Soma Saídas no Filtro: <strong style="color:#f8fafc;">${brl(somaDespFiltro)}</strong> •
+            Saldo Restante no Filtro: <strong style="color:#fcd34d;">${brl(somaSaldoFiltro)}</strong>
+          </span>
+        `;
+      }
+    }
+
+    let __wasDesktopViewport = window.innerWidth >= 960;
+    window.addEventListener("resize", () => {
+      const nowDesk = window.innerWidth >= 960;
+      if (nowDesk !== __wasDesktopViewport) {
+        __wasDesktopViewport = nowDesk;
+        if (nowDesk) {
+          renderPainelDesktopBI();
+        } else if (abaAtivaAtual === "orcamentos") {
+          abrirTab("resumo");
+        }
+      }
+    });
 
     // ===================== RENDER TAB 1: RESUMO =====================
     function renderResumo() {
@@ -3635,6 +4869,9 @@
       document.querySelectorAll("#pillsParcelas .pill").forEach(p => p.classList.remove("active"));
       if (btn) btn.classList.add("active");
       renderParcelamentosMobile();
+      if (abaAtivaAtual === "parcelas") {
+        atualizarNavegacaoDesktop(sit === "RETRO2026" ? "retro2026" : "parcelas");
+      }
     }
 
     function abrirConsolidado2026Direto() {

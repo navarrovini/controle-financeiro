@@ -1,4 +1,4 @@
-const CACHE_NAME = "financas-vault-v26";
+const CACHE_NAME = "financas-vault-v27";
 const ASSETS = [
   "./",
   "./index.html",
