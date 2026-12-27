@@ -21,6 +21,7 @@
 
   <style>
     :root {
+      color-scheme: dark;
       --bg: #090d16;
       --card: #12192b;
       --card-2: #19233a;
@@ -38,6 +39,31 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', sans-serif;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(129, 140, 248, 0.45) rgba(15, 23, 42, 0.42);
+    }
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    *::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.62) 0%, rgba(168, 85, 247, 0.62) 100%);
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, rgba(129, 140, 248, 0.92) 0%, rgba(192, 132, 252, 0.92) 100%);
+    }
+    *::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    *::-webkit-scrollbar-corner {
+      background: transparent;
     }
     html, body {
       margin: 0; padding: 0;
@@ -834,9 +860,13 @@
         grid-template-columns: 252px minmax(0, 1fr);
         min-height: 100vh;
         align-items: start;
+        transition: grid-template-columns 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .desktop-app-layout.sidebar-collapsed {
+        grid-template-columns: 76px minmax(0, 1fr);
       }
 
-      /* SIDEBAR LATERAL ESQUERDA (OPÇÃO 1) */
+      /* SIDEBAR LATERAL ESQUERDA (OPÇÃO 1 — COM MINIMIZAR / MAXIMIZAR) */
       .desktop-sidebar {
         display: flex;
         flex-direction: column;
@@ -846,16 +876,89 @@
         top: 0;
         height: 100vh;
         overflow-y: auto;
-        padding: 20px 16px;
+        overflow-x: hidden;
+        padding: 18px 14px;
         background: #0c1222;
         border-right: 1px solid rgba(148, 163, 184, 0.14);
         z-index: 45;
+        transition: padding 0.24s ease;
+      }
+      .desk-brand-hdr {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
       }
       .desk-brand {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 2px 6px;
+        padding: 2px 4px;
+        min-width: 0;
+      }
+      .btn-toggle-sidebar {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        border: 1px solid rgba(129, 140, 248, 0.28);
+        background: rgba(99, 102, 241, 0.12);
+        color: #c7d2fe;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 0.16s ease;
+      }
+      .btn-toggle-sidebar:hover {
+        background: rgba(99, 102, 241, 0.28);
+        border-color: rgba(165, 180, 252, 0.55);
+        color: #ffffff;
+      }
+      .desk-nav-main {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+      .desk-nav-ico {
+        font-size: 16px;
+        line-height: 1;
+        flex-shrink: 0;
+      }
+      .desk-nav-txt {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Estado Minimizado da Sidebar */
+      .desktop-app-layout.sidebar-collapsed .desktop-sidebar {
+        padding: 18px 10px;
+      }
+      .desktop-app-layout.sidebar-collapsed .desk-brand-hdr {
+        justify-content: center;
+      }
+      .desktop-app-layout.sidebar-collapsed .desk-brand,
+      .desktop-app-layout.sidebar-collapsed .desk-profile-box,
+      .desktop-app-layout.sidebar-collapsed .desk-nav-txt,
+      .desktop-app-layout.sidebar-collapsed .desk-nav-pill,
+      .desktop-app-layout.sidebar-collapsed .desk-cta-txt {
+        display: none !important;
+      }
+      .desktop-app-layout.sidebar-collapsed .desk-nav-btn {
+        justify-content: center;
+        padding: 11px 0;
+      }
+      .desktop-app-layout.sidebar-collapsed .desk-nav-ico {
+        font-size: 18px;
+      }
+      .desktop-app-layout.sidebar-collapsed .desk-cta-launch {
+        padding: 11px 0;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       .desk-brand-ico {
         font-size: 23px;
@@ -1328,19 +1431,28 @@
     </div>
   </header>
 
-  <div class="desktop-app-layout">
+  <div class="desktop-app-layout" id="desktopAppLayout">
     <!-- SIDEBAR LATERAL ESQUERDA — EXCLUSIVA COMPUTADOR (OPÇÃO 1) -->
     <aside class="desktop-sidebar" id="desktopSidebar">
       <div style="display:flex; flex-direction:column; gap:16px;">
-        <div class="desk-brand">
-          <span class="desk-brand-ico">💎</span>
-          <div>
-            <div class="desk-brand-title">Controle <span style="color:#a5b4fc;">Financeiro</span></div>
-            <div class="desk-brand-status">
-              <span class="dot" id="deskSyncDot"></span>
-              <span id="deskSyncText">Conectado à Planilha</span>
+        <div class="desk-brand-hdr">
+          <div class="desk-brand">
+            <span class="desk-brand-ico">💎</span>
+            <div style="min-width:0;">
+              <div class="desk-brand-title">Controle <span style="color:#a5b4fc;">Financeiro</span></div>
+              <div class="desk-brand-status">
+                <span class="dot" id="deskSyncDot"></span>
+                <span id="deskSyncText">Conectado à Planilha</span>
+              </div>
             </div>
           </div>
+          <button type="button" class="btn-toggle-sidebar" id="btnToggleSidebar" onclick="alternarMenuLateralDesktop()" title="Minimizar menu lateral" aria-label="Minimizar ou expandir menu lateral">
+            <svg id="icoToggleSidebar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+              <polyline points="15 9 12 12 15 15"></polyline>
+            </svg>
+          </button>
         </div>
 
         <div class="desk-profile-box">
@@ -1349,32 +1461,32 @@
         </div>
 
         <nav class="desk-nav" id="desktopNavMenu">
-          <button type="button" class="desk-nav-btn active" data-desk-tab="resumo" onclick="abrirTab('resumo')">
-            <span>📊 Painel Executivo 360°</span>
+          <button type="button" class="desk-nav-btn active" data-desk-tab="resumo" onclick="abrirTab('resumo')" title="Painel Executivo 360°">
+            <span class="desk-nav-main"><span class="desk-nav-ico">📊</span><span class="desk-nav-txt">Painel Executivo 360°</span></span>
           </button>
-          <button type="button" class="desk-nav-btn" data-desk-tab="fatura" onclick="abrirTab('fatura')">
-            <span>🧾 Fatura & Lançamentos</span>
+          <button type="button" class="desk-nav-btn" data-desk-tab="fatura" onclick="abrirTab('fatura')" title="Fatura & Lançamentos">
+            <span class="desk-nav-main"><span class="desk-nav-ico">🧾</span><span class="desk-nav-txt">Fatura & Lançamentos</span></span>
             <span class="desk-nav-pill" id="deskBadgeFatura">0</span>
           </button>
-          <button type="button" class="desk-nav-btn" data-desk-tab="parcelas" onclick="abrirTabParcelasAtivasDesktop()">
-            <span>💳 Parcelamentos</span>
+          <button type="button" class="desk-nav-btn" data-desk-tab="parcelas" onclick="abrirTabParcelasAtivasDesktop()" title="Parcelamentos">
+            <span class="desk-nav-main"><span class="desk-nav-ico">💳</span><span class="desk-nav-txt">Parcelamentos</span></span>
             <span class="desk-nav-pill" id="deskBadgeParcelas">0</span>
           </button>
-          <button type="button" class="desk-nav-btn" data-desk-tab="orcamentos" onclick="abrirTab('orcamentos')">
-            <span>🎯 Metas & Orçamentos</span>
+          <button type="button" class="desk-nav-btn" data-desk-tab="orcamentos" onclick="abrirTab('orcamentos')" title="Metas & Orçamentos">
+            <span class="desk-nav-main"><span class="desk-nav-ico">🎯</span><span class="desk-nav-txt">Metas & Orçamentos</span></span>
           </button>
-          <button type="button" class="desk-nav-btn" data-desk-tab="retro2026" id="deskBtnConsolidado2026" style="display:none; color:#e9d5ff;" onclick="abrirConsolidado2026Direto()">
-            <span>🗂️ Consolidado 2026</span>
+          <button type="button" class="desk-nav-btn" data-desk-tab="retro2026" id="deskBtnConsolidado2026" style="display:none; color:#e9d5ff;" onclick="abrirConsolidado2026Direto()" title="Consolidado 2026">
+            <span class="desk-nav-main"><span class="desk-nav-ico">🗂️</span><span class="desk-nav-txt">Consolidado 2026</span></span>
           </button>
-          <button type="button" class="desk-nav-btn" data-desk-tab="ajustes" onclick="abrirTab('ajustes')">
-            <span>⚙️ Ajustes & Cartões</span>
+          <button type="button" class="desk-nav-btn" data-desk-tab="ajustes" onclick="abrirTab('ajustes')" title="Ajustes & Cartões">
+            <span class="desk-nav-main"><span class="desk-nav-ico">⚙️</span><span class="desk-nav-txt">Ajustes & Cartões</span></span>
           </button>
         </nav>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <button type="button" class="desk-cta-launch" onclick="abrirTab('lancar')">
-          ＋ Lançar Nova Compra / Fixa
+        <button type="button" class="desk-cta-launch" onclick="abrirTab('lancar')" title="Lançar Nova Compra / Fixa">
+          <span>＋</span><span class="desk-cta-txt"> Lançar Nova Compra / Fixa</span>
         </button>
       </div>
     </aside>
@@ -4060,6 +4172,36 @@
       }
     }
 
+    const LS_SIDEBAR_MIN = "fin_desk_sidebar_min_v1";
+
+    function aplicarEstadoVisualSidebar(minimizado) {
+      const wrap = document.getElementById("desktopAppLayout");
+      const btn = document.getElementById("btnToggleSidebar");
+      const ico = document.getElementById("icoToggleSidebar");
+      if (!wrap) return;
+      wrap.classList.toggle("sidebar-collapsed", Boolean(minimizado));
+      if (btn) {
+        btn.title = minimizado ? "Maximizar menu lateral" : "Minimizar menu lateral";
+      }
+      if (ico) {
+        ico.innerHTML = minimizado
+          ? '<rect x="3" y="3" width="18" height="18" rx="3"></rect><line x1="9" y1="3" x2="9" y2="21"></line><polyline points="13 9 16 12 13 15"></polyline>'
+          : '<rect x="3" y="3" width="18" height="18" rx="3"></rect><line x1="9" y1="3" x2="9" y2="21"></line><polyline points="15 9 12 12 15 15"></polyline>';
+      }
+    }
+
+    function alternarMenuLateralDesktop() {
+      const wrap = document.getElementById("desktopAppLayout");
+      if (!wrap) return;
+      const novoMin = !wrap.classList.contains("sidebar-collapsed");
+      aplicarEstadoVisualSidebar(novoMin);
+      try { localStorage.setItem(LS_SIDEBAR_MIN, novoMin ? "1" : "0"); } catch (e) {}
+      setTimeout(() => {
+        if (chartDeskAnualInst) chartDeskAnualInst.resize();
+        if (chartDeskDonutInst) chartDeskDonutInst.resize();
+      }, 260);
+    }
+
     let __wasDesktopViewport = window.innerWidth >= 960;
     window.addEventListener("resize", () => {
       const nowDesk = window.innerWidth >= 960;
@@ -4698,6 +4840,7 @@
         document.getElementById("f_cat_outro").value = "";
         document.getElementById("f_status").value = "AUTO_2027";
         document.getElementById("f_data").value = new Date().toLocaleDateString("pt-BR");
+      try { aplicarEstadoVisualSidebar(localStorage.getItem(LS_SIDEBAR_MIN) === "1"); } catch (e) {}
         popularSelectsFormularios(catEscolhida, true);
         resetarSeletorParcelasMobile();
         toast(`✅ ${tot}x de ${brl(vpMinha)} adicionadas!`);
@@ -4961,7 +5104,7 @@
               <div>
                 <div style="font-weight:700; font-size:14px;">${textoSeguroHtml(c.descricao)}</div>
                 <div style="font-size:11px; color:var(--muted); margin-top:2px;">
-                  ${idSafe} • ${textoSeguroHtml(c.cartao)} • ${textoSeguroHtml(c.categoria)} • ${textoSeguroHtml(c.dataCompra || "")}
+                  ${textoSeguroHtml(c.cartao)} • ${textoSeguroHtml(c.categoria)} • ${textoSeguroHtml(c.dataCompra || "")}
                 </div>
               </div>
               <span class="badge b-green">✅ ${textoSeguroHtml(c.parcelasQuitadasFmt)}</span>
@@ -5287,7 +5430,6 @@
 
       document.getElementById("detCompraTitulo").textContent = info.descricao;
       document.getElementById("detCompraBadgesTopo").innerHTML = `
-        <span class="badge b-blue">${textoSeguroHtml(info.id)}</span>
         <span class="badge ${ehAvista ? 'b-blue' : 'b-purple'}">${ehAvista ? "À vista (1x)" : "Parcelado em " + info.totalParcelas + "x"}</span>
         <span class="badge ${info.parcelasFaltam === 0 ? 'b-green' : 'b-amber'}">${textoSeguroHtml(info.situacao)}</span>
       `;
@@ -5642,7 +5784,7 @@
       const vtCartao = Math.round((Number(pm.valorParcelaCartao || pm.minhaParteParcela || 0) * tot) * 100) / 100;
       const vtMinha = Math.round((Number(pm.minhaParteParcela || 0) * tot) * 100) / 100;
 
-      document.getElementById("editModalTitle").textContent = "✏️ Editar Compra (" + pm.id + ")";
+      document.getElementById("editModalTitle").textContent = "✏️ Editar Compra";
       document.getElementById("editFormCompra").style.display = "block";
       document.getElementById("editFormFixa").style.display = "none";
       document.getElementById("editFormGanho").style.display = "none";
@@ -5791,7 +5933,7 @@
       const forcarTodas = (modoEd === "A pagar" || modoEd === "Paga");
 
       const linhasConfEd = [
-        ["Compra", `${desc} (${idCompra})`],
+        ["Compra", desc],
         ["Plano Total", `${tot}x de ${brl(vpMinha)} (Total ${brl(vmt)})`],
         ["Cartão / Cat.", `${cartaoSel} • ${cat}`],
         ["Período", `${fatIni} → ${fatFim}`]
@@ -6075,7 +6217,7 @@
         tituloExc = "Excluir Compra Parcelada?";
         subExc = "Esta compra e todas as suas parcelas serão removidas da planilha:";
         linhasExc = [
-          ["Compra", `${descC} (${idC})`],
+          ["Compra", descC],
           ["Valor Total", `${brl(vtC)} (${totC}x)`],
           ["Alcance", "Compra + todas as parcelas"]
         ];
