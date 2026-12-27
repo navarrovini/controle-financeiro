@@ -953,7 +953,8 @@
       .desktop-app-layout.sidebar-collapsed .desk-nav-ico {
         font-size: 18px;
       }
-      .desktop-app-layout.sidebar-collapsed .desk-cta-launch {
+      .desktop-app-layout.sidebar-collapsed .desk-cta-launch,
+      .desktop-app-layout.sidebar-collapsed .desk-cta-voice {
         padding: 11px 0;
         font-size: 18px;
         display: flex;
@@ -1358,6 +1359,99 @@
         padding: 30px 28px 26px 28px;
       }
     }
+
+    /* ===================== ASSISTENTE DE LANÇAMENTO POR VOZ (IPHONE & COMPUTADOR) ===================== */
+    .voice-banner-btn {
+      width: 100%;
+      margin-bottom: 14px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.20) 0%, rgba(99, 102, 241, 0.22) 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.16);
+      transition: transform 0.12s ease, border-color 0.18s ease;
+      text-align: left;
+    }
+    .voice-banner-btn:hover {
+      border-color: rgba(110, 231, 183, 0.72);
+    }
+    .voice-banner-btn:active {
+      transform: scale(0.985);
+    }
+    .voice-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      background: rgba(4, 7, 15, 0.80);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .voice-modal-backdrop.open {
+      display: flex;
+    }
+    .voice-dialog {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, #131b30 0%, #0d1323 100%);
+      border: 1px solid rgba(129, 140, 248, 0.38);
+      border-radius: 24px;
+      padding: 22px 20px 20px 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      animation: popConfirmIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .voice-mic-ring {
+      width: 74px;
+      height: 74px;
+      margin: 4px auto 12px auto;
+      border-radius: 50%;
+      border: 2px solid rgba(129, 140, 248, 0.45);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(168, 85, 247, 0.25));
+      color: #ffffff;
+      font-size: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .voice-mic-ring.listening {
+      border-color: #34d399;
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.18), 0 0 28px rgba(16, 185, 129, 0.55);
+      animation: pulseMic 1.25s ease-in-out infinite;
+    }
+    @keyframes pulseMic {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .desk-cta-voice {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(129, 140, 248, 0.38);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(168, 85, 247, 0.22) 100%);
+      color: #e9d5ff;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .desk-cta-voice:hover {
+      border-color: rgba(192, 132, 252, 0.7);
+      color: #ffffff;
+    }
   </style>
 </head>
 <body class="app-locked">
@@ -1424,6 +1518,7 @@
         </h1>
       </div>
       <div style="display:flex; gap:6px;">
+        <button class="icon-btn" onclick="abrirAssistenteVoz()" title="Lançar Compra por Voz" style="width:35px; padding:0; border-color:rgba(52,211,153,0.45);">🎙️</button>
         <button class="icon-btn" onclick="irParaMesAtual()" title="Ir para o Mês Vigente">📍 <span id="btnLblVigente" style="font-size:11.5px;">Vigente</span></button>
         <button class="icon-btn" id="btnSync" onclick="sincronizarPlanilha(true)" title="Sincronizar com Google Sheets" style="width:35px; padding:0;">🔄</button>
         <button class="icon-btn" onclick="bloquearAplicativoAgora()" title="Trancar Aplicativo" style="width:35px; padding:0;">🔒</button>
@@ -1485,6 +1580,9 @@
       </div>
 
       <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="desk-cta-voice" onclick="abrirAssistenteVoz()" title="Lançar Compra por Voz">
+          <span>🎙️</span><span class="desk-cta-txt"> Lançar por Voz</span>
+        </button>
         <button type="button" class="desk-cta-launch" onclick="abrirTab('lancar')" title="Lançar Nova Compra / Fixa">
           <span>＋</span><span class="desk-cta-txt"> Lançar Nova Compra / Fixa</span>
         </button>
@@ -1509,6 +1607,9 @@
             <button type="button" class="desk-m-btn" onclick="trocarMes(1)" title="Próximo Mês">▶</button>
           </div>
 
+          <button type="button" class="desk-top-act" onclick="abrirAssistenteVoz()" title="Falar compra por voz" style="border-color:rgba(52,211,153,0.42); color:#a7f3d0;">
+            🎙️ Voz
+          </button>
           <button type="button" class="desk-top-act" onclick="irParaMesAtual()" title="Ir para o Mês Vigente">
             📍 <span id="deskBtnVigTxt">Vigente</span>
           </button>
@@ -1778,6 +1879,17 @@
 
     <!-- ======================= TAB 3: LANÇAR NOVA FATURA (VALOR TOTAL + BOTÕES) ======================= -->
     <section id="view-lancar" class="view">
+      <button type="button" class="voice-banner-btn" onclick="abrirAssistenteVoz()">
+        <div style="display:flex; align-items:center; gap:11px;">
+          <span style="font-size:24px; line-height:1;">🎙️</span>
+          <div>
+            <div style="font-size:13.5px; font-weight:800; color:#ffffff;">Lançar Compra por Voz</div>
+            <div style="font-size:11.5px; color:#a7f3d0; margin-top:1px;">Ex.: &ldquo;Comprei um pastel hoje no valor de 10 reais no PIX&rdquo;</div>
+          </div>
+        </div>
+        <span class="badge b-green" style="flex-shrink:0;">Falar →</span>
+      </button>
+
       <div class="segmented">
         <button class="seg-btn active" onclick="mudarTipoLancamento('compra', this)">💳 Nova Fatura</button>
         <button class="seg-btn" onclick="mudarTipoLancamento('fixa', this)">📌 Conta Fixa</button>
@@ -2001,6 +2113,26 @@
 
       <div class="card">
         <div class="card-header">
+          <h3>🗣️ Comando de Voz Direto pela Siri (Atalhos do iPhone)</h3>
+          <span class="badge b-purple">iOS Siri</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-top:0; line-height:1.55;">
+          Fale <strong>&ldquo;E aí Siri, anotar gasto&rdquo;</strong> mesmo com o celular bloqueado ou fora do navegador! No app <strong>Atalhos</strong> do iPhone, crie um atalho com 4 ações simples:
+        </p>
+        <ol style="margin:0 0 12px 0; padding-left:18px; color:#cbd5e1; font-size:12px; line-height:1.65;">
+          <li><strong>Ditar Texto</strong> (Idioma: Português) — ou <em>Solicitar Entrada</em>.</li>
+          <li><strong>Obter Conteúdo de URL</strong> → cole sua URL <code>/exec</code>, Método <strong>POST</strong>, Corpo <strong>Arquivo/Texto JSON</strong> (copie o modelo pronto abaixo e troque <code>SEU_PIN_AQUI</code> pelo seu PIN).</li>
+          <li><strong>Obter Valor do Dicionário</strong> → chave <code>mensagemVoz</code>.</li>
+          <li><strong>Falar Texto</strong> (ou <em>Mostrar Resultado</em>) para a Siri confirmar em voz alta!</li>
+        </ol>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="copiarUrlApiSiri()">🔗 Copiar Minha URL /exec</button>
+          <button type="button" class="btn-secondary" style="border-color:rgba(129,140,248,0.45); color:#c7d2fe;" onclick="copiarJsonModeloSiri()">📋 Copiar JSON da Siri</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
           <h3>📲 Como instalar na Tela de Início do iPhone</h3>
         </div>
         <ol style="margin:0; padding-left:18px; color:#cbd5e1; font-size:12.5px; line-height:1.7;">
@@ -2012,6 +2144,42 @@
       </div>
     </section>
       </main>
+    </div>
+  </div>
+
+  <!-- MODAL ASSISTENTE DE VOZ INTELIGENTE (OPÇÃO 1 — IPHONE & COMPUTADOR) -->
+  <div class="voice-modal-backdrop" id="voiceModalBackdrop" onclick="if(event.target===this) fecharAssistenteVoz()">
+    <div class="voice-dialog" role="dialog" aria-modal="true">
+      <div class="edit-sheet-hdr">
+        <h3 style="margin:0; font-size:16.5px; font-weight:800;">🎙️ Lançar Gasto por Voz</h3>
+        <button type="button" class="btn-close-sheet" onclick="fecharAssistenteVoz()">✕</button>
+      </div>
+
+      <div style="text-align:center;">
+        <button type="button" class="voice-mic-ring" id="btnMicPulse" onclick="alternarEscutaMicrofone()" title="Tocar para falar ou pausar">
+          🎙️
+        </button>
+        <div id="lblStatusMicrofone" style="font-size:13px; font-weight:800; color:#6ee7b7; margin-bottom:3px;">
+          Toque no microfone e fale sua compra
+        </div>
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:12px;">
+          Ex.: &ldquo;Fiz uma compra de um pastel hoje no valor de 10 reais no PIX&rdquo;
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Frase Reconhecida (você também pode usar o 🎤 do teclado ou editar)</label>
+        <input type="text" id="voiceFraseInput" placeholder="Fale ou dite aqui: Pastel hoje 10 reais no PIX..." oninput="atualizarPreviewVozAoVivo()">
+      </div>
+
+      <div class="preview-card" id="voiceParsedPreview" style="margin-bottom:14px;">
+        <span style="color:var(--muted);">Aguardando sua frase para identificar descrição, valor, parcelas, cartão/PIX e categoria...</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1.35fr; gap:10px;">
+        <button type="button" class="btn-secondary" onclick="aplicarVozApenasNoFormulario()">✏️ Revisar Campos</button>
+        <button type="button" class="btn-full" id="btnLancarVozDireto" onclick="confirmarELancarVozAgora()">🚀 Lançar Agora</button>
+      </div>
     </div>
   </div>
 
@@ -6452,6 +6620,504 @@
       } catch (err) {
         toast("❌ Erro ao excluir cartão: " + err.message);
       }
+    }
+
+    // ===================== ASSISTENTE DE VOZ NO APP (WEB SPEECH API + PARSER PT-BR + SIRI HELPER) =====================
+    let __recogVoz = null;
+    let __ouvindoVoz = false;
+    let __ultimoParsedVoz = null;
+
+    function semAcentoVoz(s) {
+      return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+
+    function normalizarExtensoVozClient(txt) {
+      let s = " " + String(txt || "") + " ";
+      const pares = [
+        [/\buma\s+vez\b/gi, "1 vez"], [/\bduas\s+vezes\b/gi, "2 vezes"],
+        [/\btr[eê]s\s+vezes\b/gi, "3 vezes"], [/\bquatro\s+vezes\b/gi, "4 vezes"],
+        [/\bcinco\s+vezes\b/gi, "5 vezes"], [/\bseis\s+vezes\b/gi, "6 vezes"],
+        [/\bsete\s+vezes\b/gi, "7 vezes"], [/\boito\s+vezes\b/gi, "8 vezes"],
+        [/\bnove\s+vezes\b/gi, "9 vezes"], [/\bdez\s+vezes\b/gi, "10 vezes"],
+        [/\bonze\s+vezes\b/gi, "11 vezes"], [/\bdoze\s+vezes\b/gi, "12 vezes"],
+        [/\bcinco\s+reais\b/gi, "5 reais"], [/\bdez\s+reais\b/gi, "10 reais"],
+        [/\bquinze\s+reais\b/gi, "15 reais"], [/\bvinte\s+e\s+cinco\s+reais\b/gi, "25 reais"],
+        [/\bvinte\s+reais\b/gi, "20 reais"], [/\btrinta\s+reais\b/gi, "30 reais"],
+        [/\bquarenta\s+reais\b/gi, "40 reais"], [/\bcinquenta\s+reais\b/gi, "50 reais"],
+        [/\bsessenta\s+reais\b/gi, "60 reais"], [/\bsetenta\s+reais\b/gi, "70 reais"],
+        [/\boitenta\s+reais\b/gi, "80 reais"], [/\bnoventa\s+reais\b/gi, "90 reais"],
+        [/\bcem\s+reais\b/gi, "100 reais"], [/\bduzentos\s+reais\b/gi, "200 reais"],
+        [/\btrezentos\s+reais\b/gi, "300 reais"], [/\bquatrocentos\s+reais\b/gi, "400 reais"],
+        [/\bquinhentos\s+reais\b/gi, "500 reais"], [/\bmil\s+reais\b/gi, "1000 reais"]
+      ];
+      pares.forEach(p => { s = s.replace(p[0], p[1]); });
+      return s.trim();
+    }
+
+    function converterMoedaVozClient(str) {
+      let s = String(str || "").trim();
+      if (!s) return 0;
+      if (s.includes(",") && s.includes(".")) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else if (s.includes(",")) {
+        s = s.replace(",", ".");
+      }
+      const n = parseFloat(s);
+      return isNaN(n) ? 0 : Math.round(n * 100) / 100;
+    }
+
+    function interpretarFraseVozClient(fraseRaw) {
+      const frase = normalizarExtensoVozClient(fraseRaw);
+      if (!frase) return null;
+      let trab = frase;
+      const norm = semAcentoVoz(frase);
+
+      // 1) Data
+      const hoje = new Date();
+      let dtRef = new Date(hoje.getTime());
+      if (/\banteontem\b/i.test(norm)) {
+        dtRef.setDate(dtRef.getDate() - 2);
+        trab = trab.replace(/\banteontem\b/gi, " ");
+      } else if (/\bontem\b/i.test(norm)) {
+        dtRef.setDate(dtRef.getDate() - 1);
+        trab = trab.replace(/\bontem\b/gi, " ");
+      } else {
+        const mDt = trab.match(/(?:no\s+dia\s+|dia\s+)?\b(\d{1,2})\/(\d{1,2})(?:\/(20\d{2}))?\b/i);
+        if (mDt) {
+          const dd = parseInt(mDt[1], 10);
+          const mm = parseInt(mDt[2], 10);
+          const yy = mDt[3] ? parseInt(mDt[3], 10) : hoje.getFullYear();
+          if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) {
+            dtRef = new Date(yy, mm - 1, dd);
+            trab = trab.replace(mDt[0], " ");
+          }
+        }
+      }
+      trab = trab.replace(/\bhoje\b/gi, " ");
+      const dataFmt = String(dtRef.getDate()).padStart(2, "0") + "/" + String(dtRef.getMonth() + 1).padStart(2, "0") + "/" + dtRef.getFullYear();
+
+      // 2) Parcelas
+      let totalParcelas = 1;
+      const rParcs = [
+        /(?:parcelad[oa]\s+em|dividid[oa]\s+em|em)\s+(\d{1,2})\s*(?:vezes|x|parcelas?)\b/i,
+        /\b(\d{1,2})\s*(?:vezes|parcelas?)\b/i,
+        /\b(\d{1,2})x\b/i
+      ];
+      for (let i = 0; i < rParcs.length; i++) {
+        const mp = trab.match(rParcs[i]);
+        if (mp) {
+          totalParcelas = Math.max(1, Math.min(72, parseInt(mp[1], 10)));
+          trab = trab.replace(mp[0], " ");
+          break;
+        }
+      }
+      trab = trab.replace(/\b[aà]\s+vista\b/gi, " ");
+
+      // 3) Valor em R$
+      let valorTotal = 0;
+      const mRC = trab.match(/(?:no\s+valor\s+de\s+|valor\s+de\s+|por\s+|de\s+)?r?\$?\s*(\d{1,3}(?:\.\d{3})*|\d+)\s*reais?\s*e\s*(\d{1,2})(?:\s*centavos?)?\b/i);
+      const mCurto = !mRC ? trab.match(/(?:no\s+valor\s+de\s+|valor\s+de\s+|por\s+|de\s+)?\b(\d{1,4})\s+e\s+(\d{2})\b/i) : null;
+      if (mRC) {
+        valorTotal = Math.round((converterMoedaVozClient(mRC[1]) + parseInt(mRC[2], 10) / 100) * 100) / 100;
+        trab = trab.replace(mRC[0], " ");
+      } else if (mCurto) {
+        valorTotal = Math.round((parseInt(mCurto[1], 10) + parseInt(mCurto[2], 10) / 100) * 100) / 100;
+        trab = trab.replace(mCurto[0], " ");
+      } else {
+        const rVals = [
+          /(?:no\s+valor\s+de\s+|valor\s+de\s+|por\s+|de\s+)?r\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)/i,
+          /(?:no\s+valor\s+de\s+|valor\s+de\s+|por\s+|de\s+)?(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*reais?\b/i,
+          /(?:no\s+valor\s+de|valor\s+de|por)\s+(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\b/i,
+          /\b(\d{1,3}(?:\.\d{3})+,\d{2}|\d+[.,]\d{1,2}|\d+)\b/
+        ];
+        for (let j = 0; j < rVals.length; j++) {
+          const mv = trab.match(rVals[j]);
+          if (mv) {
+            valorTotal = converterMoedaVozClient(mv[1]);
+            trab = trab.replace(mv[0], " ");
+            break;
+          }
+        }
+      }
+
+      // 4) Cartão / PIX (100% dinâmico a partir dos cartões da planilha conectada, zero nomes fixos no código!)
+      const cartoesDisp = Array.isArray(STATE?.cartoes)
+        ? STATE.cartoes.map(c => String(c.cartao || "").trim()).filter(nm => nm && nm !== "-" && nm.toUpperCase() !== "PIX")
+        : [];
+      let cartao = "";
+      let forma = "Cartão de Crédito";
+
+      if (/\b(pix|dinheiro)\b/i.test(norm)) {
+        cartao = "PIX";
+        forma = "PIX";
+        trab = trab.replace(/\b(?:no|via|pelo|em|com)?\s*(?:pix|dinheiro)\b/gi, " ");
+      } else {
+        const stopTokens = ["bank", "banco", "cartao", "credito", "card", "de"];
+        for (let k = 0; k < cartoesDisp.length; k++) {
+          const orig = cartoesDisp[k];
+          const cNorm = semAcentoVoz(orig);
+          const tks = cNorm.split(/\s+/).filter(t => t.length >= 2 && !stopTokens.includes(t));
+          const fullHit = cNorm && norm.includes(cNorm);
+          let tkHit = "";
+          if (!fullHit) {
+            for (let t = 0; t < tks.length; t++) {
+              const rg = new RegExp("\\b" + tks[t].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+              if (rg.test(norm)) { tkHit = tks[t]; break; }
+            }
+          }
+          if (fullHit || tkHit) {
+            cartao = orig;
+            forma = "Cartão de Crédito";
+            [orig, cNorm, tkHit].filter(Boolean).forEach(cand => {
+              const tokEsc = cand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              trab = trab.replace(new RegExp("(?:\\bno|\\bna|\\bpelo|\\bpela|\\bcom)?\\s*(?:cart[aã]o\\s+)?\\b" + tokEsc + "(?:\\s+bank)?\\b", "gi"), " ");
+            });
+            break;
+          }
+        }
+        if (!cartao) {
+          cartao = cartoesDisp.length > 0 ? cartoesDisp[0] : "PIX";
+          forma = cartao === "PIX" ? "PIX" : "Cartão de Crédito";
+        }
+      }
+
+      // 5) Categoria inteligente
+      const catsPlan = (STATE?.categoriasDisponiveis || []).filter(c => c && c !== "Outro" && c !== "Outros");
+      let categoria = "";
+      for (let c = 0; c < catsPlan.length; c++) {
+        const cOrig = catsPlan[c];
+        const cNorm = semAcentoVoz(cOrig);
+        const rgC = new RegExp("(?:na\\s+categoria|categoria)\\s+" + cNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+        if (rgC.test(norm)) {
+          categoria = cOrig;
+          trab = trab.replace(new RegExp("(?:na\\s+categoria|categoria)\\s+" + cOrig.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " ");
+          break;
+        }
+      }
+      if (!categoria) {
+        const petCat = catsPlan.find(x => x.length === 3 && semAcentoVoz(x).startsWith("do")) || "Casa";
+        const mapaKw = [
+          { cat: "Ifood", kws: ["ifood", "delivery", "rappi"] },
+          { cat: "Uber", kws: ["uber", "99pop", "corrida", "taxi"] },
+          { cat: "Restaurante", kws: ["pastel", "lanche", "almoco", "jantar", "cafe", "padaria", "pizza", "hamburguer", "acai", "sorvete", "restaurante", "churrasco", "salgado", "caldo", "coxinha", "sushi", "comida"] },
+          { cat: "Mercado", kws: ["mercado", "supermercado", "assai", "atacadista", "atacadao", "feira", "hortifruti", "acougue", "mercearia"] },
+          { cat: "Carro/Moto", kws: ["gasolina", "etanol", "combustivel", "posto", "estacionamento", "pedagio", "oficina", "pneu", "moto", "carro"] },
+          { cat: "Farmácia e Saúde", kws: ["farmacia", "drogaria", "remedio", "medico", "consulta", "exame", "dentista", "hospital", "laser", "saude"] },
+          { cat: petCat, kws: ["racao", "pet", "petz", "petlove", "veterinario", "cachorro", "gato"] },
+          { cat: "Shopping", kws: ["tenis", "roupa", "camisa", "camiseta", "calca", "vestido", "sapato", "shopping", "bolsa", "perfume", "presente"] },
+          { cat: "Suplemento", kws: ["whey", "creatina", "suplemento", "vitamina"] },
+          { cat: "PC", kws: ["teclado", "mouse", "monitor", "notebook", "computador", "roteador", "ssd", "cabo"] },
+          { cat: "Assinatura", kws: ["assinatura", "mensalidade", "streaming", "academia"] },
+          { cat: "Viagem", kws: ["viagem", "hotel", "pousada", "passagem", "airbnb"] },
+          { cat: "Estudos", kws: ["curso", "livro", "faculdade", "aula", "escola"] },
+          { cat: "Festa", kws: ["festa", "aniversario", "casamento", "bolo"] },
+          { cat: "Lazer", kws: ["cinema", "ingresso", "show", "bar", "passeio", "jogo"] }
+        ];
+        for (let r = 0; r < mapaKw.length; r++) {
+          if (mapaKw[r].kws.some(kw => norm.includes(kw))) {
+            const mPlan = catsPlan.find(x => semAcentoVoz(x) === semAcentoVoz(mapaKw[r].cat));
+            categoria = mPlan || mapaKw[r].cat;
+            break;
+          }
+        }
+      }
+      if (!categoria) categoria = catsPlan[0] || "Casa";
+
+      // 6) Competência / 1ª Fatura
+      let primeiraFatura = MESES_PT[dtRef.getMonth()] + " " + dtRef.getFullYear();
+      if (forma !== "PIX" && dtRef.getFullYear() === 2026 && dtRef.getMonth() === 11 && dtRef.getDate() >= 11) {
+        primeiraFatura = "Janeiro 2027";
+      }
+      for (let m = 0; m < 12; m++) {
+        const nmM = semAcentoVoz(MESES_PT[m]);
+        const mf = norm.match(new RegExp("(?:fatura\s+de|para)\s+" + nmM + "(?:\s+de)?(?:\s+(20\d{2}))?", "i"));
+        if (mf) {
+          const anoF = mf[1] ? parseInt(mf[1], 10) : (m === 0 && dtRef.getMonth() === 11 ? dtRef.getFullYear() + 1 : dtRef.getFullYear());
+          primeiraFatura = MESES_PT[m] + " " + anoF;
+          break;
+        }
+      }
+
+      // 7) Limpa descrição
+      let desc = trab
+        .replace(/[.,;!?]+/g, " ")
+        .replace(/^\s*(?:ol[aá]|oi|anota\s+a[ií]|lan[cç]a\s+a[ií]|lan[cç]ar|registrar|adicione|adicionar)\b\s*/i, "")
+        .replace(/^\s*(?:eu\s+)?(?:fiz\s+uma\s+compra\s+(?:de\s+(?:um|uma)\s+|do\s+|da\s+|de\s+)?|fiz\s+um\s+gasto\s+(?:de\s+|com\s+)?|comprei\s+(?:um|uma|o|a)?\s*|gastei\s+(?:com\s+(?:um|uma)?\s*|em\s+|no\s+|na\s+)?|paguei\s+(?:um|uma|o|a)?\s*)/i, "")
+        .replace(/\b(?:no\s+valor\s+de|valor\s+de|no\s+cart[aã]o\s+de\s+cr[eé]dito|no\s+cart[aã]o|cart[aã]o|fatura\s+de\s+[a-zçãõéêíóú]+)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      desc = desc
+        .replace(/^(?:de|do|da|dos|das|um|uma|no|na|em|com|por)\s+/i, "")
+        .replace(/\s+(?:de|do|da|no|na|em|com|por|pelo|pela|via)$/i, "")
+        .trim();
+
+      if (!desc) desc = forma === "PIX" ? "Compra no PIX" : "Compra por Voz";
+      desc = desc.charAt(0).toUpperCase() + desc.slice(1);
+
+      return {
+        descricao: desc,
+        valorTotal: valorTotal,
+        totalParcelas: totalParcelas,
+        cartao: cartao,
+        formaPagamento: forma,
+        categoria: categoria,
+        dataCompra: dataFmt,
+        primeiraFatura: primeiraFatura
+      };
+    }
+
+    function atualizarPreviewVozAoVivo() {
+      const txt = document.getElementById("voiceFraseInput")?.value || "";
+      const box = document.getElementById("voiceParsedPreview");
+      if (!box) return;
+      if (!txt.trim()) {
+        __ultimoParsedVoz = null;
+        box.innerHTML = `<span style="color:var(--muted);">Aguardando sua frase para identificar descrição, valor, parcelas, cartão/PIX e categoria...</span>`;
+        return;
+      }
+      const p = interpretarFraseVozClient(txt);
+      __ultimoParsedVoz = p;
+      const vp = p.valorTotal > 0 ? Math.round((p.valorTotal / p.totalParcelas) * 100) / 100 : 0;
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <strong style="font-size:15px; color:#f8fafc;">🛒 ${textoSeguroHtml(p.descricao)}</strong>
+          <span class="badge ${p.formaPagamento === 'PIX' ? 'b-green' : 'b-purple'}">${p.formaPagamento === 'PIX' ? '💠 PIX' : '💳 ' + textoSeguroHtml(p.cartao)}</span>
+        </div>
+        <div style="font-size:16px; font-weight:800; color:${p.valorTotal > 0 ? '#34d399' : '#fda4af'}; margin-bottom:5px;">
+          ${p.valorTotal > 0 ? (p.totalParcelas > 1 ? `${p.totalParcelas}x de ${brl(vp)} (Total ${brl(p.valorTotal)})` : `${brl(p.valorTotal)} à vista (1x)`) : "⚠️ Diga também o valor em reais (ex.: 10 reais)"}
+        </div>
+        <div style="font-size:11.5px; color:#cbd5e1;">
+          🏷️ Categoria: <strong>${textoSeguroHtml(p.categoria)}</strong> •
+          📅 Data: <strong>${textoSeguroHtml(p.dataCompra)}</strong> •
+          🧾 Fatura: <strong>${textoSeguroHtml(p.primeiraFatura)}</strong>
+        </div>
+      `;
+    }
+
+    function pararEscutaMicrofone() {
+      __ouvindoVoz = false;
+      const ring = document.getElementById("btnMicPulse");
+      if (ring) ring.classList.remove("listening");
+      if (__recogVoz) {
+        try { __recogVoz.stop(); } catch (e) {}
+      }
+    }
+
+    function iniciarEscutaMicrofone() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const lbl = document.getElementById("lblStatusMicrofone");
+      const ring = document.getElementById("btnMicPulse");
+      const inp = document.getElementById("voiceFraseInput");
+
+      if (!SpeechRec) {
+        if (lbl) {
+          lbl.textContent = "⌨️ Toque no ícone 🎤 do teclado do seu celular para ditar a frase abaixo:";
+          lbl.style.color = "#fcd34d";
+        }
+        if (inp) setTimeout(() => inp.focus(), 80);
+        return;
+      }
+
+      pararEscutaMicrofone();
+      const rec = new SpeechRec();
+      __recogVoz = rec;
+      rec.lang = "pt-BR";
+      rec.continuous = false;
+      rec.interimResults = true;
+
+      rec.onstart = () => {
+        __ouvindoVoz = true;
+        if (ring) ring.classList.add("listening");
+        if (lbl) {
+          lbl.textContent = "🔴 Ouvindo agora... pode falar sua compra!";
+          lbl.style.color = "#34d399";
+        }
+      };
+
+      rec.onresult = evt => {
+        let textoAcum = "";
+        for (let i = 0; i < evt.results.length; i++) {
+          textoAcum += evt.results[i][0].transcript;
+        }
+        if (inp) inp.value = textoAcum.trim();
+        atualizarPreviewVozAoVivo();
+      };
+
+      rec.onerror = evt => {
+        __ouvindoVoz = false;
+        if (ring) ring.classList.remove("listening");
+        if (lbl) {
+          lbl.textContent = evt.error === "not-allowed"
+            ? "⚠️ Permita o uso do microfone ou use o 🎤 do teclado abaixo:"
+            : "Toque no microfone acima para falar novamente ou dite abaixo:";
+          lbl.style.color = "#fcd34d";
+        }
+        if (inp) inp.focus();
+      };
+
+      rec.onend = () => {
+        __ouvindoVoz = false;
+        if (ring) ring.classList.remove("listening");
+        if (lbl && (inp && inp.value.trim())) {
+          lbl.textContent = "✅ Frase capturada! Confira abaixo e clique em Lançar Agora:";
+          lbl.style.color = "#6ee7b7";
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        if (inp) inp.focus();
+      }
+    }
+
+    function alternarEscutaMicrofone() {
+      if (__ouvindoVoz) {
+        pararEscutaMicrofone();
+        const lbl = document.getElementById("lblStatusMicrofone");
+        if (lbl) lbl.textContent = "Microfone pausado. Toque para falar novamente.";
+      } else {
+        iniciarEscutaMicrofone();
+      }
+    }
+
+    function abrirAssistenteVoz() {
+      const inp = document.getElementById("voiceFraseInput");
+      if (inp) inp.value = "";
+      __ultimoParsedVoz = null;
+      atualizarPreviewVozAoVivo();
+      const lbl = document.getElementById("lblStatusMicrofone");
+      if (lbl) {
+        lbl.textContent = "Toque no microfone e fale sua compra";
+        lbl.style.color = "#6ee7b7";
+      }
+      document.getElementById("voiceModalBackdrop").classList.add("open");
+      setTimeout(() => iniciarEscutaMicrofone(), 120);
+    }
+
+    function fecharAssistenteVoz() {
+      pararEscutaMicrofone();
+      document.getElementById("voiceModalBackdrop").classList.remove("open");
+    }
+
+    function preencherFormularioComParsedVoz(p) {
+      abrirTab("lancar");
+      const btnSegCompra = document.querySelector('#view-lancar .seg-btn');
+      if (btnSegCompra) mudarTipoLancamento("compra", btnSegCompra);
+
+      popularSelectsFormularios(null, false);
+
+      document.getElementById("f_desc").value = p.descricao;
+      document.getElementById("f_vt").value = p.valorTotal > 0 ? p.valorTotal.toFixed(2) : "";
+      document.getElementById("f_vmt").value = "";
+      document.getElementById("f_tot").value = String(p.totalParcelas);
+      document.getElementById("f_tot_extra").value = p.totalParcelas > 12 ? String(p.totalParcelas) : "";
+      document.getElementById("f_data").value = p.dataCompra;
+
+      const selCard = document.getElementById("f_cartao");
+      if (selCard) {
+        if (!Array.from(selCard.options).some(o => o.value === p.cartao)) {
+          const opt = document.createElement("option");
+          opt.value = p.cartao; opt.textContent = p.cartao;
+          selCard.appendChild(opt);
+        }
+        selCard.value = p.cartao;
+      }
+
+      const selCat = document.getElementById("f_cat");
+      if (selCat) {
+        if (Array.from(selCat.options).some(o => o.value === p.categoria)) {
+          selCat.value = p.categoria;
+          verificarCategoriaOutro("compra");
+        } else {
+          selCat.value = "__OUTRO__";
+          verificarCategoriaOutro("compra");
+          document.getElementById("f_cat_outro").value = p.categoria;
+        }
+      }
+
+      const selFat = document.getElementById("f_fatura");
+      if (selFat) {
+        if (!Array.from(selFat.options).some(o => o.value === p.primeiraFatura)) {
+          const optF = document.createElement("option");
+          optF.value = p.primeiraFatura; optF.textContent = p.primeiraFatura;
+          selFat.insertBefore(optF, selFat.firstChild);
+        }
+        selFat.value = p.primeiraFatura;
+        window._faturaMudouManual = true;
+      }
+
+      const selSt = document.getElementById("f_status");
+      if (selSt) {
+        selSt.value = (p.formaPagamento === "PIX" && p.totalParcelas === 1) ? "Paga" : "AUTO_2027";
+      }
+
+      renderBotoesEPreviewMobile();
+    }
+
+    function aplicarVozApenasNoFormulario() {
+      const txt = document.getElementById("voiceFraseInput")?.value || "";
+      const p = __ultimoParsedVoz || interpretarFraseVozClient(txt);
+      if (!p) {
+        toast("⚠️ Fale ou digite uma compra primeiro.");
+        return;
+      }
+      fecharAssistenteVoz();
+      preencherFormularioComParsedVoz(p);
+      toast("✨ Campos preenchidos por voz! Revise e clique em Lançar.");
+    }
+
+    async function confirmarELancarVozAgora() {
+      const txt = document.getElementById("voiceFraseInput")?.value || "";
+      const p = __ultimoParsedVoz || interpretarFraseVozClient(txt);
+      if (!p || !p.valorTotal || p.valorTotal <= 0) {
+        toast("⚠️ Fale também o valor em reais (ex.: 10 reais).");
+        document.getElementById("voiceFraseInput")?.focus();
+        return;
+      }
+      fecharAssistenteVoz();
+      preencherFormularioComParsedVoz(p);
+      await salvarNovaCompraMobile();
+    }
+
+    async function copiarTextoAreaTransferencia(texto, msgOk) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(texto);
+          toast(msgOk);
+          return;
+        }
+      } catch (e) {}
+      const ta = document.createElement("textarea");
+      ta.value = texto;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast(msgOk); } catch (e) { toast("⚠️ Não foi possível copiar automaticamente."); }
+      document.body.removeChild(ta);
+    }
+
+    function copiarUrlApiSiri() {
+      const cfg = lerConfig();
+      if (!cfg.url) {
+        toast("⚠️ Conecte sua URL /exec acima primeiro.");
+        return;
+      }
+      copiarTextoAreaTransferencia(cfg.url, "🔗 URL /exec copiada! Cole na ação 'Obter Conteúdo de URL' do Atalhos.");
+    }
+
+    function copiarJsonModeloSiri() {
+      const modelo = JSON.stringify({
+        clientSig: APP_CLIENT_SIG,
+        pin: "SEU_PIN_AQUI",
+        action: "lancarPorVoz",
+        payload: {
+          frase: "COLE_A_VARIAVEL_TEXTO_DITADO_AQUI"
+        }
+      }, null, 2);
+      copiarTextoAreaTransferencia(modelo, "📋 Modelo JSON copiado! Troque SEU_PIN_AQUI pelo seu PIN no app Atalhos.");
     }
 
     // ===================== BOOTSTRAP (ABRE SEMPRE NO MÊS VIGENTE!) =====================
