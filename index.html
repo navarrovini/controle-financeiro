@@ -853,25 +853,7 @@
       user-select: none;
     }
 
-
-    /* BLINDAGEM TOTAL DO LAYOUT IPHONE (< 760px): ZERO ELEMENTOS DE COMPUTADOR VISÍVEIS NO CELULAR! */
-    @media (max-width: 759px) {
-      .desktop-sidebar,
-      .desktop-topbar,
-      .desktop-bottom-dock,
-      .view-desk-only,
-      .dk-ambient-spot,
-      .dk-context-bar,
-      .dk-dock-popover,
-      .dk-modal-backdrop,
-      .nc-scrim,
-      .nc-panel,
-      #dkFocusMiniPill {
-        display: none !important;
-      }
-    }
-
-    @media (min-width: 760px) {
+    @media (min-width: 0px) {
       .ios-header,
       .tabbar-wrap,
       #view-resumo {
@@ -3561,7 +3543,7 @@
       }
 
       /* Unificação Liquid Glass de todos os backdrops e sheets no Desktop (>= 760px) */
-      @media (min-width: 760px) {
+      @media (min-width: 0px) {
         .edit-modal-backdrop,
         .detalhe-modal-backdrop,
         .confirm-modal-backdrop,
@@ -4917,13 +4899,490 @@
       body[data-dk-mod="metas"] .desktop-topbar > #dkTopbarMetasSlot {
         display: inline-flex !important;
       }
-      /* Remove sublinhado antigo das abas quando integradas dentro de .dk-nav-pills na topbar */
       .desktop-topbar .dk-nav-pills .dk-utab {
         border-bottom: none !important;
       }
       @media (max-width: 1320px) {
         .desktop-topbar #deskSyncText {
           display: none !important;
+        }
+      }
+
+      /* Oculta as views legadas antigas do mobile em qualquer largura (substituídas pelo Modelo 1 Liquid Glass!) */
+      #view-resumo,
+      #view-fatura,
+      #view-lancar,
+      #view-parcelas,
+      #view-ajustes {
+        display: none !important;
+      }
+
+      /* No Computador (>= 760px), a Dock A mobile fica oculta e a Dock Desktop permanece 100% original */
+      .mob-dock-a-stage,
+      .mob-sheet-scrim {
+        display: none;
+      }
+
+      /* =====================================================================
+         I) MODELO 1 + DOCK A APROVADA NO IPHONE / MOBILE (< 760px)
+            COM FADE GRADUAL AO ROLAR PARA BAIXO E GAVETA 'MÓDULOS'
+         ===================================================================== */
+      @media (max-width: 759px) {
+        html, body {
+          overflow-x: hidden !important;
+          max-width: 100vw !important;
+        }
+
+        /* Oculta a dock antiga de computador no iPhone e ativa a nova Dock A */
+        #desktopBottomDock,
+        #dkAtalhosPopover,
+        #dkModulosPopover {
+          display: none !important;
+        }
+
+        .mob-dock-a-stage {
+          display: block !important;
+          position: fixed !important;
+          left: 12px !important;
+          right: 12px !important;
+          bottom: max(12px, env(safe-area-inset-bottom, 12px)) !important;
+          z-index: 68 !important;
+          will-change: opacity, transform;
+          transition: opacity 0.09s linear, transform 0.12s ease-out;
+        }
+
+        .mob-dock-a {
+          height: 60px;
+          padding: 5px;
+          border-radius: 999px;
+          background: linear-gradient(160deg, rgba(38, 40, 48, 0.78), rgba(22, 23, 29, 0.70));
+          backdrop-filter: blur(38px) saturate(190%);
+          -webkit-backdrop-filter: blur(38px) saturate(190%);
+          border: 1px solid rgba(255, 255, 255, 0.19);
+          box-shadow:
+            inset 0 1px 0.5px rgba(255, 255, 255, 0.26),
+            0 18px 38px -10px rgba(0, 0, 0, 0.62);
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 3px;
+          align-items: center;
+        }
+        body.dk-light .mob-dock-a {
+          background: linear-gradient(160deg, rgba(234, 239, 248, 0.78), rgba(215, 222, 234, 0.70));
+          border-color: rgba(255, 255, 255, 0.84);
+          box-shadow:
+            inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+            0 0 0 0.5px rgba(15, 23, 42, 0.12),
+            0 18px 36px -10px rgba(15, 23, 42, 0.28);
+        }
+
+        .mda-btn {
+          height: 48px;
+          border-radius: 999px;
+          border: none;
+          background: transparent;
+          color: var(--dk-fg-soft);
+          opacity: 0.68;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 2.5px;
+          font-size: 10px;
+          font-weight: 650;
+          letter-spacing: -0.01em;
+          cursor: pointer;
+          padding: 0 2px;
+          transition: background-color 0.18s ease, opacity 0.18s ease, color 0.18s ease;
+        }
+        .mda-btn svg {
+          width: 18px;
+          height: 18px;
+          stroke-width: 1.85;
+        }
+        .mda-btn.active {
+          opacity: 1;
+          background: rgba(255, 255, 255, 0.16);
+          color: var(--dk-fg);
+          font-weight: 750;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+        body.dk-light .mda-btn.active {
+          background: rgba(255, 255, 255, 0.90);
+          color: #0b1120;
+          box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px rgba(15, 23, 42, 0.12);
+        }
+        .mda-btn.mda-plus-wrap {
+          opacity: 1;
+        }
+        .mda-plus-ring {
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          background: var(--dk-navy);
+          color: var(--dk-navy-ink);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.36);
+          transition: transform 0.14s ease;
+        }
+        .mda-btn.mda-plus-wrap:active .mda-plus-ring {
+          transform: scale(0.92);
+        }
+
+        /* Bottom Sheet Liquid Glass para 'Módulos' e 'Atalhos' no iPhone */
+        .mob-sheet-scrim.open {
+          display: flex !important;
+          position: fixed !important;
+          inset: 0 !important;
+          z-index: 84 !important;
+          background: rgba(8, 12, 22, 0.46) !important;
+          backdrop-filter: blur(6px) saturate(120%) !important;
+          -webkit-backdrop-filter: blur(6px) saturate(120%) !important;
+          align-items: flex-end !important;
+          justify-content: center !important;
+          padding: 12px 12px max(14px, env(safe-area-inset-bottom, 14px)) 12px !important;
+        }
+        .mob-sheet-card {
+          width: 100%;
+          max-width: 460px;
+          border-radius: 30px;
+          padding: 12px 16px 18px 16px;
+          background-color: rgba(25, 26, 33, 0.90);
+          backdrop-filter: blur(36px) saturate(185%);
+          -webkit-backdrop-filter: blur(36px) saturate(185%);
+          border: 1px solid rgba(255, 255, 255, 0.18);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 -14px 44px rgba(0, 0, 0, 0.55);
+          color: var(--dk-fg);
+        }
+        body.dk-light .mob-sheet-card {
+          background-color: rgba(230, 235, 245, 0.91);
+          border-color: rgba(255, 255, 255, 0.82);
+          box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.92), 0 -14px 40px rgba(15, 23, 42, 0.26);
+          color: #0b1120;
+        }
+        .mob-sheet-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+          margin-top: 10px;
+        }
+        .mob-sheet-tile {
+          padding: 11px 12px;
+          border-radius: 17px;
+          border: 1px solid var(--dk-border);
+          background: var(--dk-pill-bg);
+          color: var(--dk-fg);
+          font-size: 12.5px;
+          font-weight: 650;
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          cursor: pointer;
+          text-align: left;
+        }
+        body.dk-light .mob-sheet-tile {
+          background: rgba(255, 255, 255, 0.56);
+          border-color: rgba(15, 23, 42, 0.15);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        }
+        .mob-sheet-tile.is-current {
+          background: var(--dk-navy) !important;
+          color: var(--dk-navy-ink) !important;
+          border-color: transparent !important;
+        }
+
+        /* TOPBAR FIXA EM 2 LINHAS COMPACTAS FLUTUANTES NO IPHONE (RESPEITANDO SAFE-AREA / DYNAMIC ISLAND) */
+        .desktop-topbar {
+          padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 6px 12px !important;
+          grid-template-columns: minmax(0, 1fr) auto !important;
+          row-gap: 7px !important;
+          column-gap: 8px !important;
+        }
+        .desktop-topbar > .dk-brand {
+          grid-column: 1 !important;
+          grid-row: 1 !important;
+          gap: 8px !important;
+        }
+        .desktop-topbar #deskSyncText {
+          display: none !important;
+        }
+        .desktop-topbar .dk-trial-pill {
+          height: 32px !important;
+          padding: 0 5px 0 10px !important;
+          gap: 6px !important;
+        }
+        .desktop-topbar .dk-trial-cta {
+          height: 24px !important;
+          padding: 0 10px !important;
+          font-size: 11px !important;
+        }
+        .desktop-topbar > .dk-top-right {
+          grid-column: 2 !important;
+          grid-row: 1 !important;
+          gap: 6px !important;
+        }
+        .desktop-topbar .dk-round-icon-btn,
+        .desktop-topbar .dk-avatar-circle {
+          width: 33px !important;
+          height: 33px !important;
+        }
+
+        /* Linha 2 da Topbar Fixa no iPhone: Sub-abas de Finanças, Tarefas, Planner, Hábitos e Metas */
+        .desktop-topbar > #dkFinSubnavRow,
+        .desktop-topbar > .dk-topbar-mod-slot,
+        .desktop-topbar > #dkModTopCenter {
+          grid-column: 1 / -1 !important;
+          grid-row: 2 !important;
+          width: 100% !important;
+          flex-wrap: wrap !important;
+          justify-content: center !important;
+          gap: 6px !important;
+        }
+        .desktop-topbar > #dkFinSubnavRow .dk-fin-toolbar-left {
+          width: auto !important;
+        }
+        .desktop-topbar .desk-month-bar {
+          height: 31px !important;
+          font-size: 12px !important;
+        }
+        .desktop-topbar #desktopNavMenu {
+          width: 100% !important;
+          justify-content: space-between !important;
+          padding: 3px !important;
+        }
+        .desktop-topbar #desktopNavMenu > .dk-subnav-item {
+          flex: 1 1 0 !important;
+        }
+        .desktop-topbar #desktopNavMenu .desk-nav-btn {
+          width: 100% !important;
+          justify-content: center !important;
+          height: 29px !important;
+          padding: 0 6px !important;
+          font-size: 11.8px !important;
+          gap: 3px !important;
+        }
+        /* Oculta sufixo '· Transações' na pílula mobile estreita para caber as 4 abas perfeitamente */
+        .desktop-topbar #desktopNavMenu .dk-sub-ctx {
+          display: none !important;
+        }
+        /* Evita que os dropdowns de Movimento, Futuro e Cadastros vazem pelas bordas do iPhone */
+        #dkSubWrapMovimento .dk-lg-dropdown {
+          left: 0 !important;
+          right: auto !important;
+          transform: none !important;
+        }
+        #dkSubWrapFuturo .dk-lg-dropdown {
+          left: 50% !important;
+          right: auto !important;
+          transform: translateX(-50%) !important;
+        }
+        #dkSubWrapCadastros .dk-lg-dropdown {
+          right: 0 !important;
+          left: auto !important;
+          transform: none !important;
+        }
+
+        /* Abas roláveis horizontalmente nos slots de Tarefas, Planner, Hábitos e Metas no iPhone */
+        .desktop-topbar .dk-topbar-mod-slot .dk-nav-pills {
+          max-width: 100% !important;
+          overflow-x: auto !important;
+          scrollbar-width: none !important;
+          padding: 3px !important;
+        }
+        .desktop-topbar .dk-topbar-mod-slot .dk-nav-pills::-webkit-scrollbar {
+          display: none !important;
+        }
+        .desktop-topbar .dk-topbar-mod-slot .desk-nav-btn {
+          height: 28px !important;
+          padding: 0 10px !important;
+          font-size: 11.5px !important;
+        }
+        .dk-top-slot-cta .dk-cta-txt-mob {
+          display: none !important;
+        }
+        .dk-top-slot-cta {
+          width: 32px !important;
+          height: 32px !important;
+          padding: 0 !important;
+          justify-content: center !important;
+          border-radius: 50% !important;
+        }
+
+        /* Espaçamento superior adaptativo conforme o módulo ativo */
+        .desktop-main-col {
+          padding-top: calc(130px + env(safe-area-inset-top, 0px)) !important;
+        }
+        body[data-dk-mod="hoje"] .desktop-main-col,
+        body[data-dk-mod="plano2027"] .desktop-main-col {
+          padding-top: calc(88px + env(safe-area-inset-top, 0px)) !important;
+        }
+        body[data-dk-mod="notas"] .desktop-main-col {
+          padding-top: calc(56px + env(safe-area-inset-top, 0px)) !important;
+        }
+
+        main {
+          padding: 4px 12px 104px 12px !important;
+          max-width: 100% !important;
+        }
+
+        /* Context Bar de Finanças compacta no iPhone */
+        .dk-context-bar {
+          flex-wrap: wrap !important;
+          gap: 8px !important;
+          margin-bottom: 12px !important;
+        }
+        .dk-context-left,
+        .dk-context-actions {
+          width: 100% !important;
+          justify-content: space-between !important;
+          flex-wrap: wrap !important;
+          gap: 6px !important;
+        }
+        .dk-context-actions .dk-btn-primary {
+          flex: 1 !important;
+          justify-content: center !important;
+        }
+
+        /* Tipografia Hero, Timeline 31 dias e Bento Cards adaptados para tela de iPhone */
+        .dk-hero-title {
+          font-size: 25px !important;
+          line-height: 1.18 !important;
+        }
+        .dk-hoje-greeting {
+          font-size: 30px !important;
+        }
+        .dk-days-row {
+          display: flex !important;
+          overflow-x: auto !important;
+          gap: 4px !important;
+          padding-bottom: 4px !important;
+          scrollbar-width: none !important;
+        }
+        .dk-days-row::-webkit-scrollbar { display: none !important; }
+        .dk-day-cell {
+          min-width: 28px !important;
+          flex-shrink: 0 !important;
+        }
+
+        .dk-score-strip {
+          flex-direction: column !important;
+          align-items: flex-start !important;
+          gap: 10px !important;
+          padding: 14px 16px !important;
+        }
+        .dk-score-left {
+          border-right: none !important;
+          border-bottom: 1px solid var(--dk-border) !important;
+          padding-right: 0 !important;
+          padding-bottom: 10px !important;
+          width: 100% !important;
+          min-width: 0 !important;
+        }
+        .dk-score-right {
+          width: 100% !important;
+          flex-wrap: wrap !important;
+        }
+
+        .dk-card,
+        .bi-panel,
+        .dk-white-card,
+        .dk-wallet-resumo-col {
+          padding: 15px 15px !important;
+          border-radius: 22px !important;
+        }
+
+        /* Carteira Empilhada 3D dimensionada para iPhone */
+        .dk-wallet-stack-stage {
+          height: 228px !important;
+        }
+        .dk-wallet-card-3d {
+          height: 164px !important;
+          padding: 14px 17px !important;
+          border-radius: 20px !important;
+        }
+
+        /* Gráfico de Saldo Anual & Donut responsivos no iPhone */
+        .dk-chart-3cols {
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 6px !important;
+        }
+        .dk-chart-col-val {
+          font-size: 13.5px !important;
+        }
+        .bi-donut-wrap {
+          flex-direction: column !important;
+          align-items: center !important;
+        }
+
+        /* Empilhamento 1 coluna para todas as grades multi-colunas das subpáginas no iPhone */
+        .dk-resumo-hero-2col,
+        .dk-row-card-chart,
+        .dk-bento-2,
+        .dk-bottom-asym,
+        .dk-wallet-subpage-grid,
+        .dk-hoje-grid,
+        .dk-tarefas-layout,
+        .dk-planner-layout,
+        .dk-habitos-grid,
+        .dk-hab-hero-split,
+        .dk-metas-hero,
+        .dk-plano-grid,
+        .dk-notas-3pane,
+        .dk-kanban-grid,
+        .dk-eisen-grid,
+        #dkContasPageBody [style*="grid-template-columns"],
+        #dkCategoriasPageBody [style*="grid-template-columns"],
+        #dkFechamentoPageBody [style*="grid-template-columns"],
+        #dkTransacoesPageBody [style*="grid-template-columns:1.1fr"],
+        #dkCartoesSubpageBody [style*="grid-template-columns:340px"] {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .dk-hab-heatmap-12m {
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }
+        .dk-proj-12strip {
+          overflow-x: auto !important;
+          display: flex !important;
+          gap: 8px !important;
+          padding-bottom: 6px !important;
+        }
+        .dk-proj-mcol {
+          min-width: 44px !important;
+        }
+
+        /* Modais Liquid Glass adaptados à largura do iPhone */
+        .dk-modal-backdrop,
+        .confirm-modal-backdrop,
+        .edit-modal-backdrop,
+        .detalhe-modal-backdrop,
+        .voice-modal-backdrop {
+          padding: 10px !important;
+        }
+        .dk-modal-sheet,
+        .edit-sheet,
+        .detalhe-sheet,
+        .confirm-dialog,
+        .voice-dialog {
+          max-height: 88dvh !important;
+          overflow-y: auto !important;
+          padding: 16px 16px 20px 16px !important;
+          border-radius: 26px !important;
+        }
+        .dk-lg-parc-grid,
+        .edit-sheet .parc-btn-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        }
+        .dk-modal-sheet [style*="grid-template-columns:1fr 1fr 1fr"],
+        .dk-modal-sheet [style*="grid-template-columns:1.4fr"],
+        .dk-modal-sheet [style*="grid-template-columns:1.5fr"] {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+
+        .dk-cover-footer {
+          bottom: 80px !important;
+          right: 14px !important;
         }
       }
 
@@ -5231,10 +5690,9 @@
 
           <div class="dk-fin-toolbar-right" style="display:none;"></div>
         </div>
-
-        <!-- BARRA SUPERIOR FIXA — TAREFAS (DIA + LISTAS | SEMANA | KANBAN | EISENHOWER + NOVA TAREFA) -->
+        <!-- BARRA SUPERIOR FIXA — TAREFAS -->
         <div class="dk-topbar-mod-slot" id="dkTopbarTarefasSlot">
-          <div class="desk-month-bar dk-lg-interactive" style="padding:0 13px; height:36px; font-size:12.5px; font-weight:650; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
+          <div class="desk-month-bar dk-lg-interactive" style="padding:0 12px; height:34px; font-size:12px; font-weight:650; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
             <svg class="dk-svg dk-svg-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
             <span id="dkTarDateChip">Hoje</span>
           </div>
@@ -5244,17 +5702,17 @@
             <button type="button" class="desk-nav-btn dk-utab" data-tv="KANBAN" onclick="setTarefasViewMode('KANBAN')">Kanban</button>
             <button type="button" class="desk-nav-btn dk-utab" data-tv="EISENHOWER" onclick="setTarefasViewMode('EISENHOWER')">Eisenhower</button>
           </div>
-          <button type="button" class="dk-btn-primary" style="height:36px; padding:0 15px; font-size:12.5px;" onclick="abrirModalNovaTarefa()">
+          <button type="button" class="dk-btn-primary dk-top-slot-cta" style="height:34px; padding:0 14px; font-size:12px;" onclick="abrirModalNovaTarefa()">
             <svg class="dk-svg dk-svg-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-            <span>Nova tarefa</span>
+            <span class="dk-cta-txt-mob">Nova tarefa</span>
           </button>
         </div>
 
-        <!-- BARRA SUPERIOR FIXA — PLANNER (DIA DA SEMANA, DIA & MÊS + DIA | SEMANA | MÊS + BOLINHA FIXA DE NOVA TAREFA) -->
+        <!-- BARRA SUPERIOR FIXA — PLANNER -->
         <div class="dk-topbar-mod-slot" id="dkTopbarPlannerSlot">
-          <div class="desk-month-bar dk-lg-interactive" style="height:36px; display:inline-flex; align-items:center; gap:2px;">
+          <div class="desk-month-bar dk-lg-interactive" style="height:34px; display:inline-flex; align-items:center; gap:2px;">
             <button type="button" class="desk-m-btn" onclick="navegarPlannerPeriodoDk(-1)" title="Período anterior">‹</button>
-            <div style="padding:2px 8px; font-size:12.5px; font-weight:650; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;" onclick="navegarSemanaPlanner(0)" title="Voltar para hoje">
+            <div style="padding:2px 7px; font-size:12px; font-weight:650; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;" onclick="navegarSemanaPlanner(0)" title="Voltar para hoje">
               <svg class="dk-svg dk-svg-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
               <span id="dkPlannerRangeLbl">Hoje</span>
             </div>
@@ -5265,16 +5723,16 @@
             <button type="button" class="desk-nav-btn dk-utab active" data-pm="SEMANA" onclick="setPlannerMode('SEMANA')">Semana</button>
             <button type="button" class="desk-nav-btn dk-utab" data-pm="MES" onclick="setPlannerMode('MES')">Mês</button>
           </div>
-          <button type="button" class="dk-round-icon-btn" style="width:36px; height:36px; background:var(--dk-cta-dark) !important; color:var(--dk-cta-dark-ink) !important; box-shadow:0 6px 16px -6px rgba(15,23,42,0.45) !important;" onclick="abrirModalNovaTarefa({data: obterHojeIso(), horaInicio: '09:00', horaFim: '10:00'})" title="Nova tarefa / agendamento">
+          <button type="button" class="dk-round-icon-btn" style="width:34px; height:34px; background:var(--dk-cta-dark) !important; color:var(--dk-cta-dark-ink) !important; box-shadow:0 6px 16px -6px rgba(15,23,42,0.45) !important; flex-shrink:0;" onclick="abrirModalNovaTarefa({data: obterHojeIso(), horaInicio: '09:00', horaFim: '10:00'})" title="Nova tarefa / agendamento">
             <svg class="dk-svg dk-svg-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
           </button>
         </div>
 
-        <!-- BARRA SUPERIOR FIXA — HÁBITOS (MÊS + HOJE & MÊS | RASTREADOR 12 MESES | ROTINAS + NOVO HÁBITO) -->
+        <!-- BARRA SUPERIOR FIXA — HÁBITOS -->
         <div class="dk-topbar-mod-slot" id="dkTopbarHabitosSlot">
-          <div class="desk-month-bar dk-lg-interactive" style="height:36px;">
+          <div class="desk-month-bar dk-lg-interactive" style="height:34px;">
             <button type="button" class="desk-m-btn" onclick="trocarMesHabitos(-1)" title="Mês anterior">‹</button>
-            <span style="padding:2px 8px; font-size:12.5px; font-weight:650; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
+            <span style="padding:2px 7px; font-size:12px; font-weight:650; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;">
               <svg class="dk-svg dk-svg-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
               <span id="dkHabMesLbl">Dezembro 2026</span>
             </span>
@@ -5285,13 +5743,13 @@
             <button type="button" class="desk-nav-btn" data-hab-sub="rastreador" onclick="setSubpaginaHabitosDk('rastreador')">Rastreador</button>
             <button type="button" class="desk-nav-btn" data-hab-sub="rotinas" onclick="setSubpaginaHabitosDk('rotinas')">Rotinas</button>
           </div>
-          <button type="button" class="dk-btn-primary" style="height:36px; padding:0 15px; font-size:12.5px;" onclick="abrirModalNovoHabito()">
+          <button type="button" class="dk-btn-primary dk-top-slot-cta" style="height:34px; padding:0 14px; font-size:12px;" onclick="abrirModalNovoHabito()">
             <svg class="dk-svg dk-svg-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-            <span>Novo hábito</span>
+            <span class="dk-cta-txt-mob">Novo hábito</span>
           </button>
         </div>
 
-        <!-- BARRA SUPERIOR FIXA — METAS (TODOS | METAS | PROJETOS | CONCLUÍDAS | PLANEJADOR + NOVA META) -->
+        <!-- BARRA SUPERIOR FIXA — METAS -->
         <div class="dk-topbar-mod-slot" id="dkTopbarMetasSlot">
           <div class="dk-nav-pills" id="dkMetasFilterTabs">
             <button type="button" class="desk-nav-btn dk-utab active" data-mf="TODAS" onclick="setFiltroMetas('TODAS')">Todos <span id="dkMetaCntTodas" style="opacity:0.7; font-size:11px; margin-left:2px;">0</span></button>
@@ -5300,9 +5758,9 @@
             <button type="button" class="desk-nav-btn dk-utab" data-mf="CONCLUIDAS" onclick="setFiltroMetas('CONCLUIDAS')">Concluídas <span id="dkMetaCntConc" style="opacity:0.7; font-size:11px; margin-left:2px;">0</span></button>
             <button type="button" class="desk-nav-btn dk-utab" data-mf="PLANEJADOR" onclick="setFiltroMetas('PLANEJADOR')">Planejador</button>
           </div>
-          <button type="button" class="dk-btn-primary" style="height:36px; padding:0 15px; font-size:12.5px;" onclick="abrirModalNovaMeta()">
+          <button type="button" class="dk-btn-primary dk-top-slot-cta" style="height:34px; padding:0 14px; font-size:12px;" onclick="abrirModalNovaMeta()">
             <svg class="dk-svg dk-svg-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-            <span>Nova meta</span>
+            <span class="dk-cta-txt-mob">Nova meta</span>
           </button>
         </div>
 
@@ -6544,6 +7002,38 @@
             <svg class="dk-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
             <span>Ajustes & Planilha</span>
           </button>
+        </div>
+
+        <!-- DOCK A APROVADA PARA IPHONE (< 760px): CÁPSULA CONTÍNUA iOS 18 LIQUID GLASS + FADE GRADUAL AO ROLAR + ÚLTIMO BOTÃO 'MÓDULOS' -->
+        <div class="mob-dock-a-stage" id="mobDockAStage">
+          <nav class="mob-dock-a" id="mobileLiquidDockA" aria-label="Navegação Principal Mobile">
+            <button type="button" class="mda-btn" data-mda-mod="hoje" onclick="abrirModuloMobileDockA('hoje')">
+              <svg class="dk-svg" viewBox="0 0 24 24"><path d="M12 3v3m-6.36 2.64 2.12 2.12M3 17h18m-2.76-6.24 2.12-2.12M4 21h16M8 17a4 4 0 0 1 8 0"/></svg>
+              <span>Hoje</span>
+            </button>
+            <button type="button" class="mda-btn active" data-mda-mod="financas" onclick="abrirModuloMobileDockA('financas')">
+              <svg class="dk-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span>Finanças</span>
+            </button>
+            <button type="button" class="mda-btn mda-plus-wrap" onclick="abrirSheetMobileDockA('ATALHOS')" aria-label="Criar novo">
+              <span class="mda-plus-ring">
+                <svg class="dk-svg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+            </button>
+            <button type="button" class="mda-btn" data-mda-mod="tarefas" onclick="abrirModuloMobileDockA('tarefas')">
+              <svg class="dk-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.8 12.2 2.1 2.1 4.4-4.5"/></svg>
+              <span>Tarefas</span>
+            </button>
+            <button type="button" class="mda-btn" data-mda-mod="modulos" onclick="abrirSheetMobileDockA('MODULOS')">
+              <svg class="dk-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+              <span>Módulos</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- BOTTOM SHEET APPLE LIQUID GLASS DE 'MÓDULOS' E 'ATALHOS RÁPIDOS' NO IPHONE -->
+        <div class="mob-sheet-scrim" id="mobDockSheetScrim" onclick="if(event.target===this) fecharSheetMobileDockA()">
+          <div class="mob-sheet-card" id="mobDockSheetCard"></div>
         </div>
 
         <!-- DOCK FLUTUANTE APPLE LIQUID GLASS 1:1 DÓKIOS -->
@@ -14590,9 +15080,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       carregarEstadoLife();
       aplicarTemaDesktopSalvo();
-      if (window.innerWidth >= 760) {
-        setTimeout(() => abrirModuloDokios("hoje"), 50);
-      }
+      setTimeout(() => abrirModuloDokios("hoje"), 50);
     });
 
   
@@ -16716,7 +17204,6 @@
     let dkCatModalCorAtiva = "#22b5d6";
     let __dkQuickInputResolver = null;
 
-    // 1) DETECÇÃO AUTOMÁTICA DO PERFIL A PARTIR DA PLANILHA CONECTADA (ZERO NOMES FIXOS NO CÓDIGO PÚBLICO)
     function lerMapaPerfilPorUrl() {
       try { return JSON.parse(localStorage.getItem(LS_PERFIL_AUTO_MAP) || "{}") || {}; } catch (e) { return {}; }
     }
@@ -19418,7 +19905,6 @@
     // ANIMEM AO ENTRAR EM FINANÇAS -> RESUMO (MESMO SE O SYNC OCORREU EM 'HOJE')
     // =========================================================================
     function agendarRefreshGraficosResumoVisivelDk() {
-      if (window.innerWidth < 760) return;
       requestAnimationFrame(() => {
         const viewBi = document.getElementById("view-bi-desktop");
         if (viewBi && viewBi.classList.contains("active") && viewBi.offsetParent !== null) {
@@ -19452,45 +19938,202 @@
       }
     };
 
+    // =========================================================================
+    // MOTOR V7: MODELO 1 UNIFICADO (COMPUTADOR + IPHONE) COM DOCK A APROVADA,
+    // FADE GRADUAL PROPORCIONAL À ROLAGEM PARA BAIXO & GAVETA 'MÓDULOS'
+    // =========================================================================
+    let __mobDockFadeDist = 0;
+    let __mobDockLastY = window.scrollY || 0;
 
-    // =========================================================================
-    // INTEGRAÇÃO V6: BARRA SUPERIOR FIXA EM TAREFAS, PLANNER, HÁBITOS E METAS +
-    // PROTEÇÃO 100% DO LAYOUT ORIGINAL DO IPHONE (< 760px)
-    // =========================================================================
-    function sincronizarAtributoModuloTopbarDk(mod) {
-      if (window.innerWidth < 760) {
-        document.body.removeAttribute("data-dk-mod");
-        document.body.classList.remove("dk-light", "dk-hide-values", "dk-non-finance", "dk-cover-active");
-        return;
+    function resetarVisibilidadeDockMobileA() {
+      __mobDockFadeDist = 0;
+      __mobDockLastY = window.scrollY || 0;
+      const st = document.getElementById("mobDockAStage");
+      if (st) {
+        st.style.opacity = "1";
+        st.style.transform = "translateY(0px) scale(1)";
+        st.style.pointerEvents = "auto";
       }
-      document.body.setAttribute("data-dk-mod", mod || dkModuloAtual || "financas");
     }
 
-    const __origAplicarTemaSalvoV6 = aplicarTemaDesktopSalvo;
-    aplicarTemaDesktopSalvo = function() {
-      if (window.innerWidth < 760) {
-        document.body.classList.remove("dk-light", "dk-hide-values", "dk-non-finance", "dk-cover-active");
-        return;
+    // Desaparecimento gradual de 100% até 0% ao rolar para baixo e retorno suave ao rolar para cima!
+    window.addEventListener("scroll", () => {
+      if (window.innerWidth >= 760) return;
+      const st = document.getElementById("mobDockAStage");
+      if (!st) return;
+      const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+      const dy = y - __mobDockLastY;
+      __mobDockLastY = y;
+
+      const MAX_FADE_PX = 135;
+      if (y <= 6) {
+        __mobDockFadeDist = 0;
+      } else {
+        __mobDockFadeDist = Math.max(0, Math.min(MAX_FADE_PX, __mobDockFadeDist + dy));
       }
-      __origAplicarTemaSalvoV6();
+
+      const progress = __mobDockFadeDist / MAX_FADE_PX;
+      const alpha = Math.max(0, +(1 - progress).toFixed(3));
+      const shiftY = (progress * 24).toFixed(1);
+      const sc = (1 - progress * 0.05).toFixed(3);
+
+      st.style.opacity = String(alpha);
+      st.style.transform = `translateY(${shiftY}px) scale(${sc})`;
+      st.style.pointerEvents = alpha < 0.08 ? "none" : "auto";
+    }, { passive: true });
+
+    function sincronizarDockMobileAAtiva(mod) {
+      const m = mod || dkModuloAtual || "financas";
+      document.body.setAttribute("data-dk-mod", m);
+      const ehExtraMod = ["planner", "habitos", "metas", "plano2027", "notas"].includes(m);
+      document.querySelectorAll("#mobileLiquidDockA .mda-btn[data-mda-mod]").forEach(btn => {
+        const k = btn.getAttribute("data-mda-mod");
+        const ativo = (k === m) || (k === "modulos" && ehExtraMod);
+        btn.classList.toggle("active", ativo);
+      });
+    }
+
+    function fecharSheetMobileDockA() {
+      document.getElementById("mobDockSheetScrim")?.classList.remove("open");
+    }
+
+    function abrirModuloMobileDockA(mod) {
+      fecharSheetMobileDockA();
+      abrirModuloDokios(mod);
+      resetarVisibilidadeDockMobileA();
+    }
+
+    function acionarAtalhoMobileDockA(acao) {
+      fecharSheetMobileDockA();
+      resetarVisibilidadeDockMobileA();
+      if (acao === "transacao") abrirModalNovaTransacaoDk();
+      else if (acao === "voz") abrirAssistenteVoz();
+      else if (acao === "tarefa") abrirModalNovaTarefa({ data: obterHojeIso() });
+      else if (acao === "habito") abrirModalNovoHabito();
+      else if (acao === "meta") abrirModalNovaMeta();
+      else if (acao === "nota") { abrirModuloDokios("notas"); criarNovaNotaAgora(); }
+    }
+
+    function abrirSheetMobileDockA(modo) {
+      const scrim = document.getElementById("mobDockSheetScrim");
+      const card = document.getElementById("mobDockSheetCard");
+      if (!scrim || !card) return;
+
+      if (modo === "ATALHOS") {
+        card.innerHTML = `
+          <div style="width:36px; height:4.5px; border-radius:99px; background:var(--dk-border-strong); margin:0 auto 10px auto;"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13.5px;">Criar novo</strong>
+            <button type="button" class="dk-round-icon-btn" style="width:28px; height:28px;" onclick="fecharSheetMobileDockA()">✕</button>
+          </div>
+          <div class="mob-sheet-grid">
+            <button type="button" class="mob-sheet-tile" onclick="acionarAtalhoMobileDockA('transacao')">
+              <svg class="dk-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span>Nova transação</span>
+            </button>
+            <button type="button" class="mob-sheet-tile" onclick="acionarAtalhoMobileDockA('voz')">
+              <svg class="dk-svg" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              <span>Lançar por voz</span>
+            </button>
+            <button type="button" class="mob-sheet-tile" onclick="acionarAtalhoMobileDockA('tarefa')">
+              <svg class="dk-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.8 12.2 2.1 2.1 4.4-4.5"/></svg>
+              <span>Nova tarefa</span>
+            </button>
+            <button type="button" class="mob-sheet-tile" onclick="acionarAtalhoMobileDockA('habito')">
+              <svg class="dk-svg" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+              <span>Novo hábito</span>
+            </button>
+            <button type="button" class="mob-sheet-tile" onclick="acionarAtalhoMobileDockA('meta')">
+              <svg class="dk-svg" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+              <span>Nova meta</span>
+            </button>
+            <button type="button" class="mob-sheet-tile" onclick="acionarAtalhoMobileDockA('nota')">
+              <svg class="dk-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+              <span>Nova nota</span>
+            </button>
+          </div>
+        `;
+      } else {
+        const listaMods = [
+          { k: "hoje", lbl: "Hoje", svg: '<path d="M12 3v3m-6.36 2.64 2.12 2.12M3 17h18m-2.76-6.24 2.12-2.12M4 21h16M8 17a4 4 0 0 1 8 0"/>' },
+          { k: "financas", lbl: "Finanças", svg: '<rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+          { k: "tarefas", lbl: "Tarefas", svg: '<circle cx="12" cy="12" r="9"/><path d="m8.8 12.2 2.1 2.1 4.4-4.5"/>' },
+          { k: "planner", lbl: "Planner", svg: '<rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>' },
+          { k: "habitos", lbl: "Hábitos", svg: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>' },
+          { k: "metas", lbl: "Metas", svg: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>' },
+          { k: "plano2027", lbl: "Plano 2027", svg: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>' },
+          { k: "notas", lbl: "Notas", svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>' }
+        ];
+        card.innerHTML = `
+          <div style="width:36px; height:4.5px; border-radius:99px; background:var(--dk-border-strong); margin:0 auto 10px auto;"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13.5px;">Todos os Módulos</strong>
+            <button type="button" class="dk-round-icon-btn" style="width:28px; height:28px;" onclick="fecharSheetMobileDockA()">✕</button>
+          </div>
+          <div class="mob-sheet-grid">
+            ${listaMods.map(item => `
+              <button type="button" class="mob-sheet-tile ${dkModuloAtual === item.k ? 'is-current' : ''}" onclick="abrirModuloMobileDockA('${item.k}')">
+                <svg class="dk-svg" viewBox="0 0 24 24">${item.svg}</svg>
+                <span>${item.lbl}</span>
+              </button>
+            `).join("")}
+            <button type="button" class="mob-sheet-tile" onclick="fecharSheetMobileDockA(); abrirModalModoFoco();">
+              <svg class="dk-svg" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>
+              <span>Modo foco</span>
+            </button>
+            <button type="button" class="mob-sheet-tile" onclick="fecharSheetMobileDockA(); abrirAjustesPlanilhaDk();">
+              <svg class="dk-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+              <span>Ajustes & Planilha</span>
+            </button>
+          </div>
+        `;
+      }
+      scrim.classList.add("open");
+    }
+
+    // Roteia abrirTab em todas as larguras (iPhone & PC) para as views Liquid Glass!
+    abrirTab = function(nome) {
+      if (nome === "ajustes") {
+        if (dkFinSubpaginaAtual !== "ajustes") { abrirSubpaginaFinancas("ajustes"); return; }
+      } else if (nome === "fatura") {
+        abrirSubpaginaFinancas("transacoes"); return;
+      } else if (nome === "orcamentos") {
+        abrirSubpaginaFinancas("categorias"); return;
+      } else if (nome === "parcelas") {
+        if (filtroParcSit === "RETRO2026") abrirSubpaginaFinancas("retro2026");
+        else abrirSubpaginaFinancas("projecao");
+        return;
+      } else if (nome === "cartoes") {
+        abrirSubpaginaFinancas("cartoes"); return;
+      } else if (nome === "lancar") {
+        abrirModalNovaTransacaoDk(); return;
+      }
+      __origAbrirTabMobileBase(nome);
+      if (nome === "resumo") {
+        agendarRefreshGraficosResumoVisivelDk();
+      }
     };
 
-    const __origMascaraV6 = aplicarMascaraBolinhasValoresDk;
-    aplicarMascaraBolinhasValoresDk = function() {
-      if (window.innerWidth < 760) return;
-      __origMascaraV6();
+    const __origAplicarEstadoV7 = aplicarEstado;
+    aplicarEstado = function(novosDados, salvarCache, silencioso) {
+      __origAplicarEstadoV7(novosDados, salvarCache, silencioso);
+      if (dkModuloAtual === "hoje") renderModuloHoje();
+      renderSubpaginaFinancasAtiva();
+      agendarRefreshGraficosResumoVisivelDk();
     };
 
-    const __origAbrirModV6 = abrirModuloDokios;
+    const __origAbrirModV7 = abrirModuloDokios;
     abrirModuloDokios = function(mod) {
-      __origAbrirModV6(mod);
-      sincronizarAtributoModuloTopbarDk(mod);
+      __origAbrirModV7(mod);
+      sincronizarDockMobileAAtiva(mod);
+      resetarVisibilidadeDockMobileA();
     };
 
-    const __origAbrirSubFinV6 = abrirSubpaginaFinancas;
+    const __origAbrirSubFinV7 = abrirSubpaginaFinancas;
     abrirSubpaginaFinancas = function(sub) {
-      __origAbrirSubFinV6(sub);
-      sincronizarAtributoModuloTopbarDk("financas");
+      __origAbrirSubFinV7(sub);
+      sincronizarDockMobileAAtiva("financas");
+      resetarVisibilidadeDockMobileA();
     };
 
     function navegarPlannerPeriodoDk(direcao) {
@@ -19520,30 +20163,20 @@
         dom.setDate(seg.getDate() + 6);
         const diaRefSem = diasCur[dtRef.getDay()];
         if (seg.getMonth() === dom.getMonth()) {
-          elRng.textContent = diaRefSem + " · " + seg.getDate() + "–" + dom.getDate() + " de " + MESES_PT[seg.getMonth()].toLowerCase();
+          elRng.textContent = diaRefSem + " · " + seg.getDate() + "–" + dom.getDate() + " " + MESES_PT[seg.getMonth()].slice(0, 3).toLowerCase();
         } else {
           elRng.textContent = diaRefSem + " · " + seg.getDate() + " " + MESES_PT[seg.getMonth()].slice(0, 3).toLowerCase() + " – " + dom.getDate() + " " + MESES_PT[dom.getMonth()].slice(0, 3).toLowerCase();
         }
       }
     }
 
-    const __origRenderPlannerV6 = renderModuloPlanner;
+    const __origRenderPlannerV7 = renderModuloPlanner;
     renderModuloPlanner = function() {
-      __origRenderPlannerV6();
+      __origRenderPlannerV7();
       atualizarRotuloDataPlannerTopbarDk();
     };
 
-    window.addEventListener("resize", () => {
-      if (window.innerWidth < 760) {
-        document.body.removeAttribute("data-dk-mod");
-        document.body.classList.remove("dk-light", "dk-hide-values", "dk-non-finance", "dk-cover-active");
-      } else {
-        aplicarTemaDesktopSalvo();
-        sincronizarAtributoModuloTopbarDk(dkModuloAtual);
-      }
-    });
-
-    sincronizarAtributoModuloTopbarDk(dkModuloAtual);
+    sincronizarDockMobileAAtiva(dkModuloAtual);
   </script>
 </body>
 </html>
